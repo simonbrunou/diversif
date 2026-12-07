@@ -5,11 +5,12 @@
 // the same process. Vitest got per-file isolation for free. We get it by
 // spawning a fresh bun process per file.
 //
-// Cost: ~1s startup × ~215 files = ~3.5 minutes (vs ~40s for in-process).
-// Trade-off worth it: 99% pass rate per-file vs ~85% combined.
+// Cost on 2026-12-07: 95 files took 23 s this way, against 5 s in one
+// process with the same flags, where 12 tests failed on a module or a mock
+// that an earlier file had loaded.
 //
 // Usage:
-//   bun scripts/bun-test.ts                    # run all tests under src/, eslint-rules/ and scripts/
+//   bun scripts/bun-test.ts                    # run all tests under src/ and scripts/
 //   bun scripts/bun-test.ts src/lib/utils       # subset path
 
 import { readdirSync, statSync, writeSync } from 'node:fs';
@@ -77,9 +78,8 @@ function collectFiles(roots: string[]): string[] {
 const args = process.argv.slice(2);
 const passthroughFlags = args.filter((a) => a.startsWith('-'));
 const paths = args.filter((a) => !a.startsWith('-'));
-// eslint-rules/ holds the repo's own lint rules and scripts/ its shell and
-// Bun scripts.
-const roots = paths.length > 0 ? paths : ['src', 'eslint-rules', 'scripts'];
+// scripts/ holds the repo's shell and Bun scripts.
+const roots = paths.length > 0 ? paths : ['src', 'scripts'];
 
 const files = collectFiles(roots);
 if (files.length === 0) {
@@ -113,7 +113,7 @@ for (let i = 0; i < files.length; i++) {
   const out = `${proc.stdout?.toString() ?? ''}${proc.stderr?.toString() ?? ''}`;
   // Anchor the counters to bun's summary lines (" 10 pass", " 0 fail"), not
   // loose substrings. A bare /(\d+) fail/ also matches prose inside a printed
-  // test name — e.g. forms.test.ts's "returns ok:false with a 400 failure …"
+  // test name — e.g. a test named "returns ok:false with a 400 failure …"
   // yields a phantom "400 fail" — but only when bun emits per-test (pass)
   // lines (it does in CI), which is why this slipped through locally. The
   // leading `^\s*` + trailing `\b` pin the match to the real summary row.

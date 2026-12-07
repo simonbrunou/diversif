@@ -165,7 +165,7 @@ function readRemovals(dist) {
  * ending in a slash).
  * @param {URL} dist
  */
-export function readLucide(dist) {
+function readLucide(dist) {
   const exportsByName = readExports(dist);
   const deprecatedByFile = new Map([...readAliasNotes(dist, exportsByName), ...readRemovals(dist)]);
   return { exportsByName, deprecatedByFile };

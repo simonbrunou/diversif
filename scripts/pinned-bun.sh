@@ -16,8 +16,7 @@
 # home rather than the shared /tmp); later runs reuse it. A run that starts while another one
 # installs the same version waits for it under a lock, then reuses its
 # install. PINNED_BUN_RELEASES replaces the download base
-# (https://github.com/oven-sh/bun/releases/download) for the tests in
-# scripts/pinned-bun.test.ts. It runs on x86_64 Linux only, the one system
+# (https://github.com/oven-sh/bun/releases/download). It runs on x86_64 Linux only, the one system
 # flake.nix gives a dev shell for.
 # Exit 2: no command, a scripts/check-bun-pins.sh run that fails or prints
 # no x.y.z version, another system, a failed download, a checksum that does

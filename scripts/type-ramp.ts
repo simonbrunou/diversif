@@ -4,10 +4,9 @@
  *
  * scripts/lint-type-ramp.ts fails on any font size outside these steps, and
  * scripts/lint-contrast.ts reads FONT_SIZE_PX for its large-text threshold.
- * scripts/type-ramp.test.ts checks that each Hierarchy bullet in DESIGN.md
- * names the same classes as its step here, and that DESIGN.md's frontmatter
- * has a `typography` key for each RAMP step at one of its sizes, so change
- * them together.
+ * Each Hierarchy bullet in DESIGN.md names the same classes as its step
+ * here, and DESIGN.md's frontmatter has a `typography` key for each RAMP step
+ * at one of its sizes. No test checks that, so change them together.
  */
 
 /**
@@ -110,7 +109,7 @@ export const SCOPED_SIZES: readonly ScopedSize[] = [
 ];
 
 /** `text-xl` -> 20, `text-[28px]` -> 28, anything else -> undefined. */
-export function classPx(cls: string): number | undefined {
+function classPx(cls: string): number | undefined {
   const arbitrary = /^text-\[(\d+(?:\.\d+)?)px\]$/.exec(cls);
   if (arbitrary) return Number(arbitrary[1]);
   const named = /^text-(.+)$/.exec(cls);

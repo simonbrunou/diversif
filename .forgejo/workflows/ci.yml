@@ -78,8 +78,7 @@ jobs:
       # tree, on a PR and on main, and fails only on error-severity findings:
       # warn-level ones (the two `unlisted-binary` lines for package.json in
       # 3.41.0) print without failing it. The echo leaves a line in a green
-      # log however few print. scripts/fallow-dead-code-step.test.ts runs this
-      # exact command.
+      # log however few print.
       - name: Fallow dead-code (whole repo)
         run: >-
           node_modules/.bin/fallow dead-code --format compact
@@ -138,13 +137,12 @@ jobs:
   # Tells the e2e job and the three build jobs (bundle-budget,
   # db-backup-verify, docker-build) whether a PR's change reaches the app. A
   # PR that changes only paths on the skip list of scripts/e2e-needed.sh
-  # (Markdown files, docs/ and agent tooling: .claude/ and the rule-hook
-  # scripts) skips all four. A file on the skip list reaches the build output
-  # only through Tailwind's source scan, which can add or drop CSS rules for
-  # class names written in that file. The production deploy skips only
-  # Markdown and docs/. The unit job still runs, since some tests read those
-  # paths. A push to main always runs all four. See scripts/e2e-needed.sh for
-  # the PR and the push case.
+  # (Markdown files, docs/ and agent tooling under .claude/) skips all four. A
+  # file on the skip list reaches the build output only through Tailwind's
+  # source scan, which can add or drop CSS rules for class names written in
+  # that file. The production deploy skips only Markdown and docs/. The unit
+  # job runs on every PR. A push to main always runs all four. See
+  # scripts/e2e-needed.sh for the PR and the push case.
   changes:
     name: Changed paths (app jobs needed?)
     runs-on: ubuntu-latest
@@ -306,8 +304,7 @@ jobs:
       # removed after the check. `shell: bash` runs the text as
       # `bash --noprofile --norc -e -o pipefail`, so a failed docker call fails
       # the step once the ERR trap has named the attempt, and the for loop and
-      # the trap need bash. scripts/ci-smoke-attempt.test.ts runs this text
-      # against a stub docker.
+      # the trap need bash.
       - name: Remove earlier attempts' container, volume and image
         shell: bash
         env:
