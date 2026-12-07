@@ -41,8 +41,8 @@ const withNewline = (text: string): string => (text.endsWith('\n') ? text : `${t
 
 // A failed file's dump: the file's output without its (pass) lines, which
 // keeps every line that names the fail (each (fail) line and the reason line
-// under it, the error block, bun's counts), then the full output. A file with
-// 1601 cases prints 1601 (pass) lines in CI, and the lines that name its fail
+// under it, the error block, bun's counts), then the full output. In CI a file
+// prints one (pass) line per passing case, and the lines that name its fail
 // come after them. With no (pass) line to leave out, the full output alone.
 function dumpFailedFile(file: string, out: string, problem: string | null): void {
   const withoutPass = out

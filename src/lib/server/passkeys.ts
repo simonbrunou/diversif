@@ -107,8 +107,8 @@ function timingDecoyVerify(): void {
   if (!decoyVerifyKey) {
     decoyVerifyKey = generateKeyPairSync('ec', { namedCurve: 'P-256' }).publicKey;
   }
-  // node's crypto.verify throws on some malformed sigs and returns false on
-  // others; either path satisfies the timing goal.
+  // The result is ignored. The catch is for a verify that throws on a
+  // malformed signature instead of returning false.
   try {
     cryptoVerify('sha256', randomBytes(32), decoyVerifyKey, randomBytes(64));
   } catch {
