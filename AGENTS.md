@@ -4,7 +4,7 @@
 
 - **Stack & commands**: see `README.md` (Bun-native: SvelteKit on `@sveltejs/adapter-node` run under Bun + SQLite via `bun:sqlite` + Drizzle + WebAuthn passkeys + `Bun.password` Argon2id).
 - **Product, tone, users**: see `PRODUCT.md`.
-- **Tests**: `bun run test`, never bare `bun test` (component tests need the wrapper's `--conditions=browser`). It runs `bun:test` against an in-process `bun:sqlite` `:memory:` database (same engine as prod) — no Docker required. E2E: `bun run test:e2e` (Playwright; the script resets a throwaway SQLite file first). Before writing or debugging a test, read `docs/agents/testing.md`.
+- **Tests**: `bun run test`, never bare `bun test` (the wrapper runs each file in its own process). It runs `bun:test` against an in-process `bun:sqlite` `:memory:` database (same engine as prod) — no Docker required. E2E: `bun run test:e2e` (Playwright; the script resets a throwaway SQLite file first). A feature is tested by a run on a sandbox, and a unit test covers only a rule that run cannot show: read « What gets a test » in `docs/agents/testing.md` before you add a test or ask for one, and the rest of that file before writing or debugging one.
 - **Deploy**: a merge to `main` deploys to production, also when it changes only tests or scripts. What a deploy does, how to check one, and where to read a production environment value: `docs/agents/deploy.md`.
 - **Claude Code setup** (reproducing plugins/skills/hooks/MCPs on a new machine): see `docs/claude-setup.md`. On a fresh clone, run `scripts/claude-setup.sh`, then open the project in Claude Code to auto-install plugins.
 
