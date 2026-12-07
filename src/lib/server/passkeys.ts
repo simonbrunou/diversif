@@ -112,7 +112,7 @@ function timingDecoyVerify(): void {
   try {
     cryptoVerify('sha256', randomBytes(32), decoyVerifyKey, randomBytes(64));
   } catch {
-    /* expected on malformed sig */
+    /* ignored, like the result */
   }
 }
 // Module-load warming, skipped in tests.
