@@ -2,9 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json",
 
   // SvelteKit routes/hooks are discovered by fallow's built-in Svelte plugin.
-  // These are operational CLIs invoked manually via `bun scripts/<x>.ts`
-  // (documented in README.md, and in AGENTS.md for
-  // check-push-repeats-pr.ts), so they must be declared as entry points or
+  // These are operational CLIs invoked manually via `bun scripts/<x>.ts`,
+  // which no code imports, so they must be declared as entry points or
   // they look like unused files. export-user.ts is also the input of the
   // `build:scripts` package.json script (bundled into build/scripts/); it
   // stays listed so it remains an entry however fallow reads that command.
@@ -42,13 +41,6 @@
       // Same name, different types by design — not a shared barrel to dedupe.
       "file": "src/lib/components/ui/*.svelte",
       "exports": ["Variant"]
-    },
-    {
-      // src/test/db.ts is a test double that deliberately mirrors the prod
-      // `schema` export from src/lib/server/db/index.ts. Keep db/index.ts as the
-      // canonical location; exclude the mirror from duplicate-export grouping.
-      "file": "src/test/db.ts",
-      "exports": ["schema"]
     }
   ],
 
@@ -64,9 +56,8 @@
     "maxCyclomatic": 20,
     "maxCognitive": 15,
     // CRAP = complexity² · (1−coverage)³ + complexity. Accurate CRAP needs
-    // Istanbul `coverage-final.json`, but this repo's Bun test runner emits
-    // lcov/v8 (and .svelte has no source maps under bun coverage), so fallow can
-    // only ever *estimate* coverage from the module graph — which scores every
+    // Istanbul `coverage-final.json`, and this repo collects no coverage, so
+    // fallow can only ever *estimate* coverage from the module graph — which scores every
     // Svelte DOM handler and build script as "uncovered" and inflates CRAP for
     // code that is within the cyclomatic gate. We therefore defer CRAP to the
     // cyclomatic gate: a function at the cyclomatic ceiling (20) with 0 estimated

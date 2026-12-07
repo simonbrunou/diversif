@@ -118,13 +118,6 @@ afterAll(() => {
 import { testDb } from './src/test/db';
 mock.module('#lib/server/db/index.js', () => ({ db: testDb }));
 
-// Capture the REAL paraglide runtime exports BEFORE any test file's
-// mock.module replaces them. Test files that mock '#lib/paraglide/runtime.js'
-// (hooks.server.test.ts) would otherwise leak
-// their mocked runtime across the suite — bun:test's mock.module is
-// process-global and there's no per-file isolation. After each file we
-// restore the real exports so a clean default is in place for the next
-// file (and any overwriteGetLocale-based test works against the real runtime).
 import * as actualParaglide from '#lib/paraglide/runtime.js';
 
 // Default test locale. Without this, every message call resolves the locale
@@ -139,11 +132,3 @@ actualParaglide.overwriteGetLocale(
   () => actualParaglide.serverAsyncLocalStorage?.getStore()?.locale ?? 'fr'
 );
 actualParaglide.overwriteSetLocale(() => {});
-
-function restoreParaglide(): void {
-  mock.module('#lib/paraglide/runtime.js', () => actualParaglide);
-}
-
-afterAll(() => {
-  restoreParaglide();
-});

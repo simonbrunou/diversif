@@ -242,8 +242,8 @@ export default defineConfig({
     external: ['bun']
   },
   resolve: {
-    // For component tests we want the browser/client export of Svelte under
-    // happy-dom. bun test sets BUN_TEST=1; under that env we resolve the
+    // The component tests, deleted on 2026-12-07, wanted the browser/client
+    // export of Svelte under happy-dom: with BUN_TEST=1 this resolves the
     // browser entry. Build-time conditions are set by sveltekit() itself.
     conditions: process.env.BUN_TEST ? ['browser'] : undefined
   }

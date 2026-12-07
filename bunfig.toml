@@ -4,8 +4,6 @@
 trustedDependencies = ["@sentry/cli"]
 
 [test]
-# Preload order matters: happy-dom.preload.ts registers the DOM globals
-# before bunfig.preload.ts imports the paraglide runtime and the test
-# database. bunfig.preload.ts then sets up the $app/* mocks and the per-test
-# reset hooks.
+# happy-dom.preload.ts registers the DOM globals. bunfig.preload.ts sets up
+# the $app/* mocks, the test database and the per-test reset hooks.
 preload = ["./happy-dom.preload.ts", "./bunfig.preload.ts"]

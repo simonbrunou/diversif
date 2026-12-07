@@ -102,7 +102,7 @@ describe('purgeClientState', () => {
 
 describe('purgeBeforeSubmit', () => {
   // The purge awaits an IndexedDB transaction, which can take more than one
-  // timer tick under load (coverage on a busy CI runner), so the tests wait
+  // timer tick under load (a busy CI runner), so the tests wait
   // for the submit itself rather than a fixed delay.
   function makeSubmitEvent() {
     let submitted = false;
