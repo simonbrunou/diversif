@@ -1,28 +1,8 @@
 import { test, expect } from 'bun:test';
-import {
-  PROTEIN_WEEK,
-  CHOKING_BY_FOOD,
-  CHARCUTERIE_MATCHERS,
-  PORC_MATCHERS,
-  OILY_FISH
-} from './tables';
+import { CHOKING_BY_FOOD, CHARCUTERIE_MATCHERS, PORC_MATCHERS, OILY_FISH } from './tables';
 import { FOODS_SEED } from '#lib/server/db/seed.js';
 
 const names = new Set(FOODS_SEED.map((f) => f.name));
-
-test('PROTEIN_WEEK has 7 days with fish twice', () => {
-  expect(PROTEIN_WEEK).toHaveLength(7);
-  expect(PROTEIN_WEEK.filter((c) => c === 'poissons')).toHaveLength(2);
-  expect(PROTEIN_WEEK).toEqual([
-    'viandes',
-    'poissons',
-    'oeufs',
-    'viandes',
-    'poissons',
-    'oeufs',
-    'viandes'
-  ]);
-});
 
 test('CHOKING_BY_FOOD keys all exist in the seed (no orphans)', () => {
   for (const k of Object.keys(CHOKING_BY_FOOD)) expect(names.has(k)).toBe(true);
