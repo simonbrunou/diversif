@@ -1,45 +1,6 @@
 import type { ZodType } from 'zod';
 import { fail, type ActionFailure } from '@sveltejs/kit';
 
-type ParseFormResult<T> =
-  | { ok: true; data: T }
-  | {
-      ok: false;
-      failure: ActionFailure<{ error: string; values?: Record<string, FormDataEntryValue> }>;
-    };
-
-/**
- * Parse a form request against a zod schema. Returns a discriminated result
- * so consumers can do `if (!parsed.ok) return parsed.failure`.
- *
- * Usage:
- *   const parsed = await parseForm(request, schema);
- *   if (!parsed.ok) return parsed.failure;
- *   // parsed.data is fully typed
- *
- * For routes that surface errors through paraglide message keys (signup,
- * login, account/password, profile and passkeys), use `parseFormWithKey`
- * instead — it returns a failure with
- * a caller-specified field name (e.g. `passwordErrorKey`) carrying a key
- * string the client resolves through `resolveMessageKey()`.
- */
-export async function parseForm<T>(
-  request: Request,
-  schema: ZodType<T>
-): Promise<ParseFormResult<T>> {
-  const formData = await request.formData();
-  const values = Object.fromEntries(formData);
-  const result = schema.safeParse(values);
-  if (!result.success) {
-    // zod guarantees at least one issue when success is false.
-    return {
-      ok: false,
-      failure: fail(400, { error: result.error.issues[0].message, values })
-    };
-  }
-  return { ok: true, data: result.data };
-}
-
 type ParseFormWithKeyResult<T, TField extends string, TEcho extends string> =
   | { ok: true; data: T }
   | {
@@ -48,8 +9,9 @@ type ParseFormWithKeyResult<T, TField extends string, TEcho extends string> =
     };
 
 /**
- * Like `parseForm`, but returns a failure shaped as `{ [field]: badInputKey }`
- * instead of `{ error: string }`. Suited for routes whose `+page.svelte`
+ * Parses a form request against a zod schema. It returns a discriminated
+ * result, so a caller writes `if (!parsed.ok) return parsed.failure`. The
+ * failure is shaped as `{ [field]: badInputKey }`, for routes whose `+page.svelte`
  * surfaces errors through `resolveMessageKey()`, inline with FormError's
  * `messageKey` prop (signup, login) or as a toast (account/password, profile
  * and passkeys).

@@ -36,11 +36,3 @@ export function onHydrated(callback: () => void): void {
 export function isHydrated(): boolean {
   return typeof document !== 'undefined' && document.documentElement.dataset.hydrated === 'true';
 }
-
-/**
- * Tests only: removes the marker, as a new page load would. It keeps the
- * onHydrated callbacks, because modules register them once, at import.
- */
-export function resetHydration(): void {
-  delete document.documentElement.dataset.hydrated;
-}

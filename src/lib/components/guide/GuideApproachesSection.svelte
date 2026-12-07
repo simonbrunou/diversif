@@ -18,7 +18,7 @@
         <h3 class="text-sm font-semibold">{a.title}</h3>
         <p class="mt-1 text-sm text-foreground/90">{a.body}</p>
         <!-- The guide sits in <section lang="fr">: a localized label declares
-             its own lang (src/routes/fr-only-sections.svelte.test.ts). -->
+             its own lang. -->
         <h4
           lang={getLocale()}
           class="mt-2 text-2xs font-semibold uppercase tracking-wider text-reaction-ras-foreground"

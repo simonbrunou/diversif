@@ -1,7 +1,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { pinHostZone } from '../../test/bun-test-utils';
 
-// Flips $app/env.browser between tests, as theme.test.ts does: each call
+// Flips $app/env.browser between tests: each call
 // re-registers the mock, and date-input.ts reads the new value when called.
 function setBrowser(value: boolean): void {
   mock.module('$app/env', () => ({
