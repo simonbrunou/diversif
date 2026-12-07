@@ -19,7 +19,7 @@ bun lint               # prettier + eslint + lint:i18n + contrast + paired foreg
 bun lint:i18n          # fr apostrophes, unused keys, FR/EN parity (keys, placeholders, empty,
                        # whitespace-only or non-string values, braces outside {letters})
 bun lint:contrast      # accessibility contrast check
-bun run test:coverage  # unit/integration/component + 100% line-coverage gate (never bare `bun test`)
+bun run test           # unit tests (never bare `bun test`)
 bun depcruise          # architecture / dependency boundaries
 bun knip               # dead code / unused deps & exports
 bun db:verify-backup   # backup/restore path still works

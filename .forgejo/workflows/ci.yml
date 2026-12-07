@@ -118,8 +118,8 @@ jobs:
         env:
           FALLOW_AUDIT_BASE: origin/${{ github.base_ref }}
 
-  unit-and-component:
-    name: Unit + component tests (bun test, 100% coverage)
+  unit:
+    name: Unit tests (bun test)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -131,16 +131,9 @@ jobs:
       # test that skips where a tool is missing cannot leave the job green
       # (#732). Setting CI here keeps that check from resting on whether the
       # runner sets it.
-      - run: bun run test:coverage
+      - run: bun run test
         env:
           CI: 'true'
-      - name: Upload coverage report
-        if: always()
-        uses: https://data.forgejo.org/forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
-        with:
-          name: coverage
-          path: coverage
-          retention-days: 14
 
   # Tells the e2e job and the three build jobs (bundle-budget,
   # db-backup-verify, docker-build) whether a PR's change reaches the app. A

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Run a command with the Bun that CI and production pin first on PATH. The
 # dev shell's Bun follows nixpkgs and may lag that pin, and a result can
-# depend on the version: Bun 1.4.4's coverage counts a default-parameter line
-# that 1.4.2's does not (#528, docs/agents/testing.md).
+# depend on the version: Bun 1.4.2's `bun install` drops the `libc` field
+# from bun.lock entries (#658, docs/agents/testing.md).
 #
-#   nix develop -c scripts/pinned-bun.sh bun run test:coverage
+#   nix develop -c scripts/pinned-bun.sh bun run test
 #
 # It takes the version from scripts/check-bun-pins.sh, which reads CI's
 # `bun-version` inputs and the Dockerfile's oven/bun tags (the Dockerfile
