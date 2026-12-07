@@ -15,7 +15,7 @@ import type { Tx } from './core';
 
 // An aggregate query always returns one row; the fallback only satisfies the type.
 function countOf(rows: { n: number }[]): number {
-  return rows[0]?.n /* v8 ignore next */ ?? 0;
+  return rows[0]?.n ?? 0;
 }
 
 // Categories covered for a child, excluding the `autre` bucket so this count

@@ -30,7 +30,6 @@ const SIGNUP_LIMIT = {
   // suite legitimately runs dozens of signups from one address in a few
   // minutes, so the throttle relaxes there. isE2E() requires both signals, so
   // a stray E2E=1 on a real deployment keeps the 20/hour ceiling.
-  /* v8 ignore next : E2E branch covered by the Playwright suite */
   limit: isE2E() ? 200 : 20,
   windowMs: 60 * 60 * 1000
 };

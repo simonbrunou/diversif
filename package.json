@@ -25,7 +25,6 @@
     "lint:type-ramp": "bun scripts/lint-type-ramp.ts",
     "format": "bun --bun node_modules/prettier/bin/prettier.cjs --write .",
     "test": "bun run paraglide && bun --bun node_modules/@sveltejs/kit/src/cli.js sync && bun scripts/bun-test.ts",
-    "test:watch": "bun --conditions=browser test ./src ./scripts --watch",
     "test:e2e": "bun scripts/reset-e2e-db.ts && bun --bun node_modules/playwright/cli.js test",
     "test:e2e:install": "bun --bun node_modules/playwright/cli.js install --with-deps chromium",
     "db:generate": "bun --bun node_modules/drizzle-kit/bin.cjs generate",

@@ -81,7 +81,6 @@ async function monitoredCleanup(trigger: 'initial' | 'scheduled'): Promise<void>
 export function startCleanupTimer(): void {
   if (timer) return;
   void monitoredCleanup('initial');
-  /* v8 ignore next 3 : interval body fires only after CLEANUP_INTERVAL_MS — bun:test has no fake timers; the initial-run path above exercises the same monitoredCleanup */
   timer = setInterval(() => {
     void monitoredCleanup('scheduled');
   }, CLEANUP_INTERVAL_MS);

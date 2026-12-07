@@ -142,5 +142,5 @@ export async function countNthExposition(foodEntryId: number, childId: number): 
         )
       )
   )[0];
-  return countRow?.count ?? /* v8 ignore next */ 0;
+  return countRow?.count ?? 0;
 }

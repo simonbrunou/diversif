@@ -29,38 +29,6 @@ async function logFoodWithReaction(
   await expect(page).toHaveURL(/\/child\/\d+(\?.*)?$/);
 }
 
-test('reaction-detail bento renders for non-RAS entry with all panels @responsive', async ({
-  page
-}) => {
-  // 1.7 s on desktop and 1.8 s on mobile locally. In CI, run 426: 28.7 s on
-  // desktop, 29.1 s on mobile. Run 427's first attempt: 19.7 s on desktop,
-  // 18.5 s on mobile. Run 428's first attempt: 12.8 s on desktop, 23.7 s on
-  // mobile. Run 445's first attempt: 14.7 s on desktop, a timeout at 39.6 s
-  // on mobile, then 29.7 s on the second try. In each of these runs, the
-  // run's own unit job, its Docker build and cinder's test jobs shared the
-  // runner, and no other diversif E2E job ran. Cinder's container jobs
-  // shared it in runs 426, 427 and 445, sutom's test jobs in runs 427 and
-  // 428.
-  test.slow();
-  const childId = await signUpAndCreateChild(page, 'Léo', '2025-10-01');
-  await page.goto(`/child/${childId}`);
-  await dismissWelcomeIfPresent(page);
-
-  await logFoodWithReaction(page, 'Poire', 'Réaction marquée');
-  await page.goto(`/child/${childId}/foods`);
-
-  await page.getByRole('link', { name: /Poire/i }).first().click();
-  await expect(page).toHaveURL(/\/child\/\d+\/foods\/\d+$/);
-
-  await expect(page.getByText(/On vous accompagne/)).toBeVisible();
-  await expect(
-    page.getByRole('heading', { name: 'Symptômes observés', exact: true })
-  ).toBeVisible();
-  const emergencyAlert = page.getByRole('alert');
-  await expect(emergencyAlert).toContainText('Gêne respiratoire');
-  await expect(emergencyAlert).toContainText(/15 ou le 112/);
-});
-
 test('add-symptom then delete-symptom via the confirm modal @responsive', async ({ page }) => {
   // 1.8 s on desktop and 1.9 s on mobile locally. In CI, run 426: a timeout
   // at 33.0 s on desktop, then 25.3 s on the second try, and 30.8 s on

@@ -5,9 +5,9 @@
 // the same process. Vitest got per-file isolation for free. We get it by
 // spawning a fresh bun process per file.
 //
-// Cost on 2026-12-07: 95 files took 23 s this way, against about 5 s in
-// one process with the same flags, where 12 tests failed and two files did
-// not load, on a module or a mock that an earlier file had loaded.
+// Cost on 2026-12-07: 93 files took 22 s this way. One process with the same
+// flags is faster, but there 12 tests failed and two files did not load, on
+// a module or a mock that an earlier file had loaded.
 //
 // Usage:
 //   bun scripts/bun-test.ts                    # run all tests under src/ and scripts/

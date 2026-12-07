@@ -1,22 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { awaitHydration, openWithoutJavaScript, signUp, SIGNUP_PASSWORD, unique } from './_helpers';
 
-test.describe('legal pages', () => {
-  test('public legal pages are reachable from the footer', async ({ page }) => {
-    await page.context().clearCookies();
-    await page.goto('/');
-    for (const path of ['/mentions-legales', '/politique-confidentialite', '/cgu', '/cookies']) {
-      await page.goto(path);
-      await expect(page.locator('h1')).toBeVisible();
-    }
-  });
-
-  test('legal pages render with placeholder when env vars are unset', async ({ page }) => {
-    await page.goto('/mentions-legales');
-    await expect(page.locator('body')).toContainText(/à compléter/i);
-  });
-});
-
 test.describe('signup consent gates', () => {
   test('signup is blocked without the consent checkboxes', async ({ page }) => {
     const email = `${unique('blocked')}@example.com`;

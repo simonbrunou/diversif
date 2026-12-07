@@ -67,7 +67,7 @@ function getDecoyHash(): Promise<string> {
   }
   return decoyHashPromise;
 }
-/* v8 ignore next 3 : module-load warming, skipped in tests by design */
+// Module-load warming, skipped in tests.
 // fallow-ignore-next-line test-only-branch
 if (process.env.NODE_ENV !== 'test') {
   void getDecoyHash();
