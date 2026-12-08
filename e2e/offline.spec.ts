@@ -1,21 +1,27 @@
 import { test, expect, type Page } from '@playwright/test';
-import { awaitHydration, birthDateMonthsAgo, signUpAndCreateChild } from './_helpers';
+import { awaitHydration, birthDateMonthsAgo, createChild, signUpAndCreateChild } from './_helpers';
 
-// Rows waiting in the offline queue's IndexedDB store.
-function queuedRows(page: Page): Promise<number> {
+// The `queuedBy` of each row waiting in the offline queue's IndexedDB store,
+// undefined for a row that records none.
+function queuedOwners(page: Page): Promise<unknown[]> {
   return page.evaluate(async () => {
     const dbReq = indexedDB.open('diversif-offline');
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       dbReq.onsuccess = () => resolve(dbReq.result);
       dbReq.onerror = () => reject(dbReq.error);
     });
-    return new Promise<number>((resolve, reject) => {
+    return new Promise<unknown[]>((resolve, reject) => {
       const tx = db.transaction('log', 'readonly');
-      const req = tx.objectStore('log').count();
-      req.onsuccess = () => resolve(req.result);
+      const req = tx.objectStore('log').getAll();
+      req.onsuccess = () => resolve(req.result.map((row: { queuedBy?: unknown }) => row.queuedBy));
       req.onerror = () => reject(req.error);
     });
   });
+}
+
+// How many rows wait in that store.
+async function queuedRows(page: Page): Promise<number> {
+  return (await queuedOwners(page)).length;
 }
 
 // Smoke: when navigator.onLine is false, the log form's durable submit
@@ -100,6 +106,39 @@ test('a transport failure while online queues the entry instead of wiping the fo
   await expect(page).toHaveURL(/\/child\/\d+$/, { timeout: 8000 });
 
   expect(await queuedRows(page)).toBeGreaterThanOrEqual(1);
+});
+
+// The log page passes the signed-in user's id to its form as `queuedBy`, and
+// each queued row records it (#566). One parent queues a repas for each of two
+// children. Both rows then hold the same number, which a page that passed the
+// child's id, or no id, would not give. The two replay tests below show that
+// the number is the user's id: their repas replays only when it is.
+test('a queued repas records who queued it, the same for each child', async ({ page }) => {
+  const childIds = [
+    await signUpAndCreateChild(page, 'Zoé', birthDateMonthsAgo(7), 'owner'),
+    await createChild(page, 'Tom', birthDateMonthsAgo(7))
+  ];
+
+  // Every log POST fails, so each submit queues its repas, and the replay
+  // that the second page load starts leaves the first row in the queue.
+  await page.route('**/child/*/log', (route) =>
+    route.request().method() === 'POST' ? route.abort('failed') : route.continue()
+  );
+
+  for (const childId of childIds) {
+    await page.goto(`/child/${childId}/log`);
+    const firstFoodBtn = page.locator('ul button[type="button"]').first();
+    await firstFoodBtn.waitFor({ state: 'visible', timeout: 8000 });
+    await firstFoodBtn.click();
+    await expect(page.locator('input[name="foodId"]')).toBeAttached({ timeout: 3000 });
+    await page.getByRole('button', { name: /^enregistrer$/i }).click();
+    await expect(page).toHaveURL(/\/child\/\d+$/, { timeout: 8000 });
+  }
+
+  const owners = await queuedOwners(page);
+  expect(owners).toHaveLength(2);
+  expect(typeof owners[0]).toBe('number');
+  expect(owners[1]).toBe(owners[0]);
 });
 
 // The replay redirect carries the milestone flags the dashboard reads after
