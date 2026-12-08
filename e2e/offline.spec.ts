@@ -111,9 +111,11 @@ test('a transport failure while online queues the entry instead of wiping the fo
 // The log page passes the signed-in user's id to its form as `queuedBy`, and
 // each queued row records it (#566). One parent queues a repas for each of two
 // children. Both rows then hold the same number, which a page that passed the
-// child's id, or no id, would not give. The two replay tests below show that
-// the number is the user's id: their repas replays only when it is.
-test('a queued repas records who queued it, the same for each child', async ({ page }) => {
+// child's id, or no id, would not give. This case does not show whose id the
+// number is. The two replay tests below do: the log action refuses a row that
+// carries another id than the signed-in user's, and their milestone toast
+// then never shows.
+test('the repas one parent queues for two children record the same id', async ({ page }) => {
   const childIds = [
     await signUpAndCreateChild(page, 'Zoé', birthDateMonthsAgo(7), 'owner'),
     await createChild(page, 'Tom', birthDateMonthsAgo(7))
