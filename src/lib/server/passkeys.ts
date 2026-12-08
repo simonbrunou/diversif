@@ -107,16 +107,15 @@ function timingDecoyVerify(): void {
   if (!decoyVerifyKey) {
     decoyVerifyKey = generateKeyPairSync('ec', { namedCurve: 'P-256' }).publicKey;
   }
-  /* v8 ignore start : node's crypto.verify throws on some malformed sigs
-     and returns false on others; either path satisfies the timing goal */
+  // The result is ignored. The catch is for a verify that throws on a
+  // malformed signature instead of returning false.
   try {
     cryptoVerify('sha256', randomBytes(32), decoyVerifyKey, randomBytes(64));
   } catch {
-    /* expected on malformed sig */
+    /* ignored, like the result */
   }
-  /* v8 ignore stop */
 }
-/* v8 ignore next 3 : module-load warming, skipped in tests by design */
+// Module-load warming, skipped in tests.
 // fallow-ignore-next-line test-only-branch
 if (process.env.NODE_ENV !== 'test') {
   timingDecoyVerify();

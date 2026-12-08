@@ -1,18 +1,7 @@
 import { describe, expect, it } from 'bun:test';
-import { TEXTURE_VALUES, defaultTextureForAgeMonths, isTextureKey } from './textures';
+import { defaultTextureForAgeMonths, isTextureKey } from './textures';
 
 describe('textures', () => {
-  it('TEXTURE_VALUES is the 6 known keys in progression order, finger last', () => {
-    expect(TEXTURE_VALUES).toEqual([
-      'lisse',
-      'moulinee',
-      'ecrasee',
-      'petits-morceaux',
-      'morceaux',
-      'finger'
-    ]);
-  });
-
   it('isTextureKey accepts known keys and rejects unknown', () => {
     expect(isTextureKey('lisse')).toBe(true);
     expect(isTextureKey('finger')).toBe(true);

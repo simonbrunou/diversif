@@ -36,8 +36,8 @@
  *   overrides it with `text-current`, `text-inherit` or the paired foreground
  *   in the static text of the matching class prop.
  *
- * Tints held in script values (a `TONES` record) are not read: their
- * component tests assert expectPairedForeground (src/test/paired-foreground.ts).
+ * Tints held in script values (a `TONES` record) are not read, and no test
+ * checks them.
  *
  * Escape marker: `paired-foreground-ok: <reason>` on the flagged line, for a
  * class the conservative dynamic read flags on an untinted branch. A marker
@@ -150,8 +150,7 @@ function bare(cls: string): string {
 /**
  * `bg-*` utilities that set no colour of their own, so the tint behind them
  * still shows. A gradient's colours come from its `from-*`/`to-*` stops, which
- * are not read, so it does not end the tint either. expectPairedForeground
- * (src/test/paired-foreground.ts) uses the same list.
+ * are not read, so it does not end the tint either.
  */
 export const NOT_A_BACKGROUND =
   /^bg-(?:transparent|none|inherit|fixed|local|scroll|auto|cover|contain|no-repeat|repeat(?:-\w+)?|clip-\S+|origin-\S+|blend-\S+|(?:top|bottom|left|right|center)(?:-(?:left|right))?|(?:linear|radial|conic|gradient)(?:-\S+)?)$/;
@@ -471,9 +470,8 @@ type GreyPart = {
 
 /**
  * The components that set a grey inside themselves, so the call site shows
- * none for the lint to read. src/test/grey-components.test.ts renders each
- * one on every branch: each part's element must carry that grey, and the
- * part's prop must replace it on that element.
+ * none for the lint to read. No test checks this list against the
+ * components: update it when one of them changes its grey.
  */
 export const GREY_COMPONENTS: ReadonlyMap<string, { file: string; parts: GreyPart[] }> = new Map([
   [

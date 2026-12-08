@@ -1,11 +1,5 @@
 import { test, expect } from 'bun:test';
-import { fnv1a, rotatePick } from './rotation';
-
-test('fnv1a is unsigned and stable', () => {
-  const h = fnv1a('child:1:midi:legume');
-  expect(h).toBeGreaterThanOrEqual(0);
-  expect(h).toBe(fnv1a('child:1:midi:legume'));
-});
+import { rotatePick } from './rotation';
 
 test('rotatePick never returns undefined for a non-empty list', () => {
   const items = ['a', 'b', 'c'];

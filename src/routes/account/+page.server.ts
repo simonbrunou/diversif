@@ -61,7 +61,7 @@ export const load = (async ({ locals, cookies }) => {
     }))
   }));
 
-  const locale = (locals.locale /* v8 ignore next */ ?? 'fr') as 'fr' | 'en';
+  const locale = (locals.locale ?? 'fr') as 'fr' | 'en';
 
   const rawTheme = cookies.get('theme');
   const theme: 'system' | 'light' | 'dark' = VALID_THEMES.has(rawTheme as 'system')

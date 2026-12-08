@@ -174,9 +174,8 @@ test('every SOFT_CHEESE name still matches a seed food (rename-drift guard)', ()
 });
 
 // ---------------------------------------------------------------------------
-// safeForRole — exported "for unit tests": buildMenu doesn't call it yet
-// (rotation/assembly lands in Task 8), so it needs direct coverage here to
-// reach 100% line coverage on engine.ts.
+// safeForRole — exported "for unit tests", so that its gates are tested
+// here one by one.
 // ---------------------------------------------------------------------------
 
 test('safeForRole(proteine) excludes charcuterie and is sorted ascending by id', () => {

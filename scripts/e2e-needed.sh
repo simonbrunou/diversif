@@ -4,15 +4,11 @@
 # when every path the branch changes is on the skip list, `true` otherwise.
 # The skip list holds:
 #   - Markdown files and everything under docs/;
-#   - agent tooling (#718): everything under .claude/, and the rule-hook
-#     script with its test, scripts/rule-hook.ts and
-#     scripts/rule-hook.test.ts, named one by one, since package.json,
-#     playwright.config.ts and the Dockerfile run other scripts there.
+#   - agent tooling (#718): everything under .claude/.
 # A file on the skip list reaches the build output only through Tailwind's
 # source scan, which can add or drop CSS rules for class names written in
 # that file. No file the E2E job or the build reads names an agent-tooling
-# path: scripts/e2e-skip-list.test.ts checks it, and its header says what it
-# cannot see.
+# path. No test checks that: read it again before you add a path to the list.
 #
 # Each such PR still ran the full Playwright job on the one shared E2E slot:
 # on 2026-11-07 the #685 thread waited for the slot behind PR #699's run
@@ -48,12 +44,11 @@ files="$(git diff --no-renames --name-only "${1:-}...HEAD" 2>/dev/null)" || {
   echo "e2e-needed: git cannot diff ${1:-<no base>}...HEAD, so E2E and the build jobs run" >&2
   needed true
 }
-# An empty diff reads as one empty name, which matches no pattern. The test
-# reads each skip arm below, so keep one arm per line.
+# An empty diff reads as one empty name, which matches no pattern.
 while IFS= read -r file; do
   case "$file" in
     docs/* | *.md) ;;
-    .claude/* | scripts/rule-hook.ts | scripts/rule-hook.test.ts) ;;
+    .claude/*) ;;
     *) needed true ;;
   esac
 done <<<"$files"

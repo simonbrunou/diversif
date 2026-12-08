@@ -4,7 +4,7 @@
   // A tinted card sets its tint's own foreground and everything inside
   // inherits it: the body, the children and the sources drop their ink and
   // grey (DESIGN.md, The Paired Foreground Rule). The lint cannot read these
-  // script-held tints; TipCard.test.ts checks them.
+  // script-held tints.
   const TONES: Record<
     TipTone,
     { wrapper: string; eyebrow: string; iconBg: string; body: string; sources: string }

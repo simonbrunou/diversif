@@ -29,8 +29,8 @@
 // - in any other file outside Markdown, a line holding a
 //   name made of GITHUB, GITEA, FORGEJO or FORGE and an underscore, which a
 //   script could read the event through, or the names of the actions
-//   toolkit's github module and its event property. Neither this script nor
-//   its test holds one, so both are read.
+//   toolkit's github module and its event property. This script holds none,
+//   so it is read too.
 //
 // It reads YAML files as data, so it finds an `if` however the YAML spells
 // the key ("if":, if :) and keys each hit by its path in the file. A list
@@ -47,10 +47,12 @@
 // needs the longest one. A hit is allowed only when its file, path or line,
 // and value match an entry exactly. An entry may also pin a file whose content
 // a reason rests on, by its blob hash. An entry that matches nothing is
-// itself a difference: the list must say what the workflows hold. The test
-// runs this script on the repo's own HEAD, so a change that adds a
-// difference, or edits a listed one, fails CI's unit job until ALLOWED says
-// why the skip still holds, or loses the entry.
+// itself a difference: the list must say what the workflows hold. No CI job
+// runs this script, so a change that adds a difference, or edits a listed
+// one, shows at the next merge: the script exits 1 and the merger waits for
+// main's run. After a change to a workflow or to a pinned file, run
+// `bun scripts/check-push-repeats-pr.ts HEAD HEAD` and give ALLOWED the
+// entry that says why the skip still holds, or remove the stale one.
 //
 // Exit 0 means the merge adds nothing the PR run did not test, not that
 // main's run will be green: a new advisory, a flaky test or an overloaded
@@ -64,8 +66,7 @@
 // Exit 0: equal trees and no difference beyond ALLOWED, so the push run
 // repeats the PR run. Exit 1: it printed a difference, so wait on main's run.
 // Exit 2: wrong call, git failed, a SHA is unknown or this Bun has no YAML
-// parser; wait too. scripts/check-push-repeats-pr.test.ts holds one case per
-// difference.
+// parser; wait too.
 
 // Built from parts so this file holds none of the names it searches for.
 const RUNNER = ['GITHUB', 'GITEA', 'FORGEJO', 'FORGE'].map((name) => `${name}_`);
@@ -165,15 +166,14 @@ export const ALLOWED: Allowed[] = [
   },
   {
     file: 'scripts/e2e-needed.sh',
-    blob: 'bd21f6b8a3b7340ecd8b4aa1f90a98fd2bf22c11',
+    blob: '038c80c7d41c9c5f7250c8e876cfe214aa41c49f',
     kind: 'push-extra',
     why:
       'the paths step above lets a PR skip E2E and the three build jobs on its answer. A file ' +
       "on its skip list reaches the build output only through Tailwind's source scan, which " +
       'can add or drop CSS rules for class names written in that file. A change to which ' +
-      'paths it skips changes what a PR run leaves to main: check that this still holds ' +
-      '(scripts/e2e-skip-list.test.ts checks that no file E2E or the build reads names an ' +
-      'agent-tooling path), then ' +
+      'paths it skips changes what a PR run leaves to main: check that no file E2E or the ' +
+      'build reads names a path on the skip list, then ' +
       'update this hash (`git rev-parse HEAD:scripts/e2e-needed.sh`)'
   },
   {

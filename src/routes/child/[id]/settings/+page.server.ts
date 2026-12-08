@@ -224,8 +224,8 @@ export const actions: Actions = {
     requireOwnership(locals, childId);
 
     const data = await request.formData();
-    const confirmText = String(data.get('confirmText') ?? /* v8 ignore next */ '').trim();
-    const currentPassword = String(data.get('currentPassword') ?? /* v8 ignore next */ '');
+    const confirmText = String(data.get('confirmText') ?? '').trim();
+    const currentPassword = String(data.get('currentPassword') ?? '');
     const child = (await db.select().from(children).where(eq(children.id, childId)).limit(1))[0];
     if (!child) throw localizedRedirect(locals.locale, 303, '/');
     if (confirmText !== child.name) {

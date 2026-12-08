@@ -73,7 +73,7 @@ export function getCategoryLabel(id: string): string {
   return CATEGORY_LABEL_RESOLVERS[id]?.() ?? id;
 }
 
-export function getCategoryColor(id: string): CategoryColor {
+function getCategoryColor(id: string): CategoryColor {
   return CATEGORIES.find((c) => c.id === id)?.color ?? 'primary';
 }
 

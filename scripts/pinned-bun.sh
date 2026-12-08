@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Run a command with the Bun that CI and production pin first on PATH. The
 # dev shell's Bun follows nixpkgs and may lag that pin, and a result can
-# depend on the version: Bun 1.4.4's coverage counts a default-parameter line
-# that 1.4.2's does not (#528, docs/agents/testing.md).
+# depend on the version: Bun 1.4.2's `bun install` drops the `libc` field
+# from bun.lock entries (#658, docs/agents/testing.md).
 #
-#   nix develop -c scripts/pinned-bun.sh bun run test:coverage
+#   nix develop -c scripts/pinned-bun.sh bun run test
 #
 # It takes the version from scripts/check-bun-pins.sh, which reads CI's
 # `bun-version` inputs and the Dockerfile's oven/bun tags (the Dockerfile
@@ -16,8 +16,7 @@
 # home rather than the shared /tmp); later runs reuse it. A run that starts while another one
 # installs the same version waits for it under a lock, then reuses its
 # install. PINNED_BUN_RELEASES replaces the download base
-# (https://github.com/oven-sh/bun/releases/download) for the tests in
-# scripts/pinned-bun.test.ts. It runs on x86_64 Linux only, the one system
+# (https://github.com/oven-sh/bun/releases/download). It runs on x86_64 Linux only, the one system
 # flake.nix gives a dev shell for.
 # Exit 2: no command, a scripts/check-bun-pins.sh run that fails or prints
 # no x.y.z version, another system, a failed download, a checksum that does

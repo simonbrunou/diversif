@@ -62,13 +62,12 @@ if (!building) {
 }
 
 export const db = drizzleDb;
-export { schema };
-// Exported as `pool` for symmetry with the prior pg.Pool / Bun.SQL export. The
+// Named `pool` for symmetry with the prior pg.Pool / Bun.SQL handle. The
 // shutdown handler only needs to close the handle; bun:sqlite's close() is
 // synchronous, so we wrap it in the EndablePool `{ end }` shape it expects.
-export const pool = { end: async () => sqlite.close() };
+const pool = { end: async () => sqlite.close() };
 
-if (!building && process.env.NODE_ENV !== 'test' && !process.env.BUN_TEST) {
+if (!building && process.env.NODE_ENV !== 'test') {
   // Register the SIGTERM handler synchronously: a fire-and-forget dynamic
   // import would lose the signal if SIGTERM arrived during the startup window
   // before the .then() callback ran (e.g. Coolify replacing a revision within

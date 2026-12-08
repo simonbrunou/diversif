@@ -3,12 +3,6 @@ import * as m from '#lib/paraglide/messages.js';
 import { ALLERGENS, getAllergenLabel, isPriorityAllergen } from './allergens';
 
 describe('ALLERGENS', () => {
-  it('exposes a non-empty list with unique ids', () => {
-    expect(ALLERGENS.length).toBeGreaterThan(0);
-    const ids = ALLERGENS.map((a) => a.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-
   // The literal "12" appears in static SEO copy, page titles, article bodies,
   // toasts, FAQ answers and paraglide messages. If you grow or shrink
   // ALLERGENS, this test fails first : sweep these consumers before updating

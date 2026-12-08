@@ -123,7 +123,6 @@ export function checkRateLimit(opts: RateLimitOptions, key: string): RateLimitRe
   // Retry-After even when we just hit the cap on this very call. We always
   // push `now` above so `bucket.hits` is never empty here; the fallback is
   // defensive against future refactors and isn't reachable today.
-  /* v8 ignore next */
   const oldest = bucket.hits[0] ?? now;
   const retryAfterSeconds = overLimit
     ? Math.max(1, Math.ceil((oldest + opts.windowMs - now) / 1000))

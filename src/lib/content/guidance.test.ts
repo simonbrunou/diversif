@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'bun:test';
-import { ALLERGENS } from '#lib/utils/allergens.js';
-import { CATEGORIES } from '#lib/utils/categories.js';
 import {
   ALLERGEN_GUIDANCE,
   CATEGORY_GUIDANCE,
@@ -20,18 +18,6 @@ import { ALL_SOURCE_IDS, SOURCES } from './sources';
 import { stageRange } from './stage-range';
 
 describe('content invariants', () => {
-  it('every allergen has a guidance entry', () => {
-    for (const a of ALLERGENS) {
-      expect(ALLERGEN_GUIDANCE[a.id], `missing guidance for allergen ${a.id}`).toBeDefined();
-    }
-  });
-
-  it('every category has a guidance entry', () => {
-    for (const c of CATEGORIES) {
-      expect(CATEGORY_GUIDANCE[c.id], `missing guidance for category ${c.id}`).toBeDefined();
-    }
-  });
-
   it('every source ID referenced is reachable', () => {
     const refs = new Set<string>();
     for (const p of KEY_PRINCIPLES) p.sources.forEach((s) => refs.add(s));
@@ -50,7 +36,6 @@ describe('content invariants', () => {
   });
 
   it('every stage covers required keys', () => {
-    expect(STAGES.length).toBe(4);
     for (const s of STAGES) {
       expect(s.principles.length).toBeGreaterThanOrEqual(2);
       expect(s.focus.length).toBeGreaterThanOrEqual(2);

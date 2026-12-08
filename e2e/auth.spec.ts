@@ -29,8 +29,7 @@ test.describe('signup → onboarding', () => {
     // Real-browser check that a repeated refusal gets a new alert node (#470).
     // applyAction passes `form` through null between results, so this passes
     // even without FormError's `{#key form}`; it fails only against a FormError
-    // that renders its alert element all the time. The key itself is covered
-    // by FormError.test.ts.
+    // that renders its alert element all the time.
     await page.goto('/login');
     await awaitHydration(page);
     // A full reload would also replace the alert; this mark proves the page stayed.

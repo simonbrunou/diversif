@@ -1,5 +1,5 @@
 ---
-# No tool_matcher, unlike the other file rules: this one denies every tool whose file_path names a real .env file, a Read included. scripts/rule-hook.test.ts pins both (#719).
+# No tool_matcher, unlike the other file rules: this one denies every tool whose file_path names a real .env file, a Read included (#719).
 name: block-env-file
 enabled: true
 event: file

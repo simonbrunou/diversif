@@ -21,7 +21,7 @@ export type StageQuantities = {
   sources: SourceId[];
 };
 
-export const QUANTITIES: Record<StageId, StageQuantities> = {
+const QUANTITIES: Record<StageId, StageQuantities> = {
   '4-6': {
     stageId: '4-6',
     milkPerDay: 'à la demande ou selon les conseils du professionnel de santé',

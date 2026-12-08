@@ -39,8 +39,7 @@
 # (`bun info picomatch dist-tags.latest`), once, with no retry. When that
 # version is past 4.0.7, the run fails and says so: remove IGNORE_GHSA,
 # IGNORE_PACKAGE, IGNORE_UP_TO, check_ignore_expiry and its call, the
-# `--ignore` of both scopes, the tests in scripts/audit-deps.test.ts that
-# cover them, and this paragraph, then bump picomatch as the « new advisory »
+# `--ignore` of both scopes and this paragraph, then bump picomatch as the « new advisory »
 # bullet of docs/agents/testing.md says. A failed lookup, or one that prints
 # no version, also fails the run.
 #

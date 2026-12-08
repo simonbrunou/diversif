@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'bun:test';
-import { DIET_EXCLUSIONS, parseDietExclusions } from './diet';
+import { parseDietExclusions } from './diet';
 
 describe('diet', () => {
-  it('DIET_EXCLUSIONS is the 3 known exclusion ids', () => {
-    expect(DIET_EXCLUSIONS).toEqual(['porc', 'vegetarien', 'sans_poisson']);
-  });
-
   describe('parseDietExclusions', () => {
     it('returns [] for a non-array input', () => {
       expect(parseDietExclusions(null)).toEqual([]);

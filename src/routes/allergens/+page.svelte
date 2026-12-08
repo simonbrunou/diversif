@@ -105,7 +105,7 @@
       >
         <div class="flex items-center justify-between gap-2">
           <!-- Inside <section lang="fr">: a localized label declares its own
-               lang (src/routes/fr-only-sections.svelte.test.ts). -->
+               lang. -->
           <span lang={getLocale()} class="font-medium">{getAllergenLabel(a.id)}</span>
             <Badge variant="default" class="shrink-0 text-3xs">
               {g.timing}

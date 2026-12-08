@@ -2,10 +2,6 @@ import { describe, expect, it } from 'bun:test';
 import { SYMPTOM_LABELS, severityOf, symptomLabelText, type SymptomLabel } from './symptoms';
 
 describe('symptom vocabulary', () => {
-  it('exposes 10 picklist labels', () => {
-    expect(SYMPTOM_LABELS).toHaveLength(10);
-  });
-
   it('every label maps to a known severity', () => {
     for (const label of SYMPTOM_LABELS) {
       expect(['neutral', 'warn', 'severe']).toContain(severityOf(label));

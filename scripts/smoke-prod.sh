@@ -82,7 +82,7 @@ late() { fail "$1 not run: the time budget ran out"; }
 # which both containers answered on a measured deploy (docs/agents/deploy.md,
 # #542). Each new fetch starts after a pause, so at most SHA_TIME / SHA_PAUSE
 # of them fit in the budget. The script counts them too, so that a pause that
-# takes no time (the tests' fake sleep) ends it all the same.
+# takes no time ends it all the same.
 SHA_TIME=60
 SHA_PAUSE=5
 sha_start=''

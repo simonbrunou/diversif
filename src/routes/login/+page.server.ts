@@ -19,7 +19,6 @@ import type { Actions, PageServerLoad } from './$types';
 // stray E2E=1 on a real deployment keeps the strict 10/5min ceiling.
 const LOGIN_LIMIT = {
   name: 'login',
-  /* v8 ignore next : E2E branch covered by the Playwright suite */
   limit: isE2E() ? 500 : 10,
   windowMs: 5 * 60 * 1000
 };

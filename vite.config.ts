@@ -240,11 +240,5 @@ export default defineConfig({
     // Same reasoning as build.rollupOptions.external — Vite's SSR build also
     // needs to know these are Bun-runtime externals, not bundleable modules.
     external: ['bun']
-  },
-  resolve: {
-    // For component tests we want the browser/client export of Svelte under
-    // happy-dom. bun test sets BUN_TEST=1; under that env we resolve the
-    // browser entry. Build-time conditions are set by sveltekit() itself.
-    conditions: process.env.BUN_TEST ? ['browser'] : undefined
   }
 });

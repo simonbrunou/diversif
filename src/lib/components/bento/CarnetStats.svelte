@@ -40,9 +40,9 @@
     const opts = { timeZone: PARIS_TIME_ZONE };
     const narrow = new Intl.DateTimeFormat(getLocale(), { weekday: 'narrow', ...opts });
     const long = new Intl.DateTimeFormat(getLocale(), { weekday: 'long', ...opts });
-    // Fallback: standalone use without an anchor (isolated tests, future
-    // consumers). Still Europe/Paris-anchored, just recomputed from the
-    // current instant instead of the server-provided anchor.
+    // Fallback for a use without an anchor: still Europe/Paris-anchored, just
+    // recomputed from the current instant instead of the server-provided
+    // anchor.
     const today = parisDayOf(anchorUtc ?? Date.now());
     const days = lastDays(weeklyEntries.length, today).map((day) => utcMidnightOf(day));
     return {

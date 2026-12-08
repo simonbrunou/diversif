@@ -53,8 +53,8 @@ export const actions: Actions = {
     const rl = checkRateLimit(CHILD_CREATE_LIMIT, `user:${user.id}`);
     const raw = Object.fromEntries(await request.formData().catch(() => new FormData()));
     const echo = {
-      firstName: typeof raw.firstName === 'string' ? raw.firstName : /* v8 ignore next */ '',
-      birthDate: typeof raw.birthDate === 'string' ? raw.birthDate : /* v8 ignore next */ ''
+      firstName: typeof raw.firstName === 'string' ? raw.firstName : '',
+      birthDate: typeof raw.birthDate === 'string' ? raw.birthDate : ''
     };
     if (!rl.allowed) {
       return fail(429, {
@@ -95,7 +95,7 @@ export const actions: Actions = {
     let redirectQuery = '';
     if (inviteCoparent) {
       const code = await createInvitationForChild({ childId, createdBy: user.id });
-      /* v8 ignore next : code === null only after 5 random-code collisions (~1-in-trillion) */
+      // code is null only after 5 random-code collisions in a row.
       redirectQuery = code ? `?inviteCode=${code}` : '?invite=failed';
       if (code) audit({ type: 'invite.created', userId: user.id, childId });
     }

@@ -53,10 +53,6 @@
 # Exit 0: every pin reads the same version. Exit 1: the pins differ or one is
 # missing, and the output names each file, line and value. Exit 2: a wrong
 # call, a <repo dir> that does not exist, or no bun on PATH.
-# scripts/check-bun-pins.test.ts runs it on edited copies of the two files,
-# one failure class per test: add a test there when the parsing changes. Its
-# last cases compare the ci.yml reader with a YAML parser on generated
-# workflows (#652): add a form there when this reader learns a new one.
 set -uo pipefail
 
 if [ $# -gt 1 ]; then

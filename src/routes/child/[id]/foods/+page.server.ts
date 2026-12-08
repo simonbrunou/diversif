@@ -46,8 +46,7 @@ async function loadWeeklyEntries(
 
   const counts = week.map(() => 0);
   for (const r of rows) {
-    const givenAtMs =
-      r.givenAt instanceof Date ? r.givenAt.getTime() : /* v8 ignore next */ Number(r.givenAt);
+    const givenAtMs = r.givenAt instanceof Date ? r.givenAt.getTime() : Number(r.givenAt);
     const idx = week.indexOf(parisDayOf(givenAtMs));
     if (idx >= 0) counts[idx] += 1;
   }
