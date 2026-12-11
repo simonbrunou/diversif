@@ -1,10 +1,5 @@
 import { error } from '@sveltejs/kit';
-import {
-  generateKeyPairSync,
-  randomBytes,
-  verify as cryptoVerify,
-  type KeyObject
-} from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { and, eq, lt } from 'drizzle-orm';
 import {
   generateRegistrationOptions,
@@ -16,8 +11,10 @@ import type {
   PublicKeyCredentialCreationOptionsJSON,
   PublicKeyCredentialRequestOptionsJSON,
   RegistrationResponseJSON,
-  AuthenticationResponseJSON
+  AuthenticationResponseJSON,
+  WebAuthnCredential
 } from '@simplewebauthn/server';
+import { cose, isoCBOR } from '@simplewebauthn/server/helpers';
 import { db } from './db';
 import { passkeys, webauthnChallenges, type Passkey } from './db/schema';
 
@@ -94,33 +91,6 @@ export const PASSKEY_CHALLENGE_COOKIE = 'wa_challenge';
 export const PASSKEY_CHALLENGE_AUTOFILL_COOKIE = 'wa_challenge_autofill';
 export const PASSKEY_CHALLENGE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
-// Decoy ECDSA P-256 keypair (matches the curve simplewebauthn uses for ES256
-// passkeys) generated lazily at first use, then warmed at module load in
-// non-test runs so the FIRST production "no such credential" attempt doesn't
-// pay the keygen cost on top of the verify cost. A single key is reused for
-// the lifetime of the process.
-// generateKeyPairSync('ec', …).publicKey is a KeyObject at runtime; annotate it
-// as such. @types/node v25 widened the un-annotated return to a union
-// (string | KeyObject | Buffer | JsonWebKey) that crypto.verify won't accept.
-let decoyVerifyKey: KeyObject | null = null;
-function timingDecoyVerify(): void {
-  if (!decoyVerifyKey) {
-    decoyVerifyKey = generateKeyPairSync('ec', { namedCurve: 'P-256' }).publicKey;
-  }
-  // The result is ignored. The catch is for a verify that throws on a
-  // malformed signature instead of returning false.
-  try {
-    cryptoVerify('sha256', randomBytes(32), decoyVerifyKey, randomBytes(64));
-  } catch {
-    /* ignored, like the result */
-  }
-}
-// Module-load warming, skipped in tests.
-// fallow-ignore-next-line test-only-branch
-if (process.env.NODE_ENV !== 'test') {
-  timingDecoyVerify();
-}
-
 function newToken(): string {
   return randomBytes(32).toString('hex');
 }
@@ -135,6 +105,27 @@ function base64UrlToBuffer(value: string): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(buf);
   out.set(src);
   return out;
+}
+
+// COSE public key of an ES256 (P-256) key pair made once at module load and
+// never stored. finishAuthentication verifies a response whose credential id
+// matches no stored passkey against this key, so that branch runs the same
+// verifier as a stored ES256 passkey given a wrong signature.
+const DECOY_PUBLIC_KEY = buildDecoyPublicKey();
+
+function buildDecoyPublicKey(): Uint8Array<ArrayBuffer> {
+  const jwk = generateKeyPairSync('ec', { namedCurve: 'P-256' }).publicKey.export({
+    format: 'jwk'
+  });
+  if (!jwk.x || !jwk.y) throw new Error('P-256 public key without x or y');
+  const key = new Map<number, number | Uint8Array>([
+    [cose.COSEKEYS.kty, cose.COSEKTY.EC2],
+    [cose.COSEKEYS.alg, cose.COSEALG.ES256],
+    [cose.COSEKEYS.crv, cose.COSECRV.P256],
+    [cose.COSEKEYS.x, base64UrlToBuffer(jwk.x)],
+    [cose.COSEKEYS.y, base64UrlToBuffer(jwk.y)]
+  ]);
+  return isoCBOR.encode(key);
 }
 
 export type StoredChallenge = {
@@ -336,8 +327,7 @@ export type AuthenticationResult =
 
 // Single error string returned for every failure mode in finishAuthentication
 // (unknown credential, bad signature, unverified). Distinct messages would
-// give an unauthenticated probe a content oracle for credential existence
-// even when the timing decoy keeps wall-clock costs equal.
+// give an unauthenticated probe a content oracle for credential existence.
 export const PASSKEY_AUTH_FAILED_MESSAGE = "Échec de l'authentification.";
 
 export async function finishAuthentication(opts: {
@@ -346,17 +336,24 @@ export async function finishAuthentication(opts: {
   expectedOrigin: string;
   expectedRPID: string;
 }): Promise<AuthenticationResult> {
-  const credential = await findPasskey(opts.response.id);
-  if (!credential) {
-    // Run a decoy ECDSA verify so the response timing of "no such credential"
-    // matches "credential found, signature wrong". Use the same generic error
-    // message as the verified-but-bad-signature branch below: returning a
-    // distinct string here would re-open the enumeration oracle the timing
-    // decoy is meant to close (response body would tell the attacker which
-    // branch fired even when wall-clock times match).
-    timingDecoyVerify();
-    return { ok: false, error: PASSKEY_AUTH_FAILED_MESSAGE };
-  }
+  const stored = await findPasskey(opts.response.id);
+  // A credential id that matches no stored passkey still goes through the
+  // verifier, against the decoy key with counter 0. On both branches the
+  // verifier runs the same checks in the same order and stops at the first
+  // that fails. A response that passes every check before the signature check
+  // reaches it, so with an unknown id it costs about what it costs against a
+  // stored ES256 passkey with a wrong signature. The costs differ for a stored
+  // key of another algorithm (EdDSA, RS256), and for a stored counter above 0
+  // with a response counter at or below it: the stored passkey fails at the
+  // counter check, the decoy goes on to the signature check (#816).
+  const credential: WebAuthnCredential = stored
+    ? {
+        id: stored.id,
+        publicKey: base64UrlToBuffer(stored.publicKey),
+        counter: stored.counter,
+        transports: stored.transports
+      }
+    : { id: opts.response.id, publicKey: DECOY_PUBLIC_KEY, counter: 0 };
 
   let verification;
   try {
@@ -365,12 +362,7 @@ export async function finishAuthentication(opts: {
       expectedChallenge: opts.expectedChallenge,
       expectedOrigin: opts.expectedOrigin,
       expectedRPID: opts.expectedRPID,
-      credential: {
-        id: credential.id,
-        publicKey: base64UrlToBuffer(credential.publicKey),
-        counter: credential.counter,
-        transports: credential.transports
-      },
+      credential,
       // Mirrors the registration choice : see finishRegistration above for
       // the full rationale.
       requireUserVerification: false
@@ -379,7 +371,10 @@ export async function finishAuthentication(opts: {
     return { ok: false, error: PASSKEY_AUTH_FAILED_MESSAGE };
   }
 
-  if (!verification.verified) {
+  // An unknown credential fails here even when the verifier reports success,
+  // with the same message as a wrong signature: a distinct message would
+  // tell the caller which branch ran.
+  if (!stored || !verification.verified) {
     return { ok: false, error: PASSKEY_AUTH_FAILED_MESSAGE };
   }
 
@@ -390,10 +385,10 @@ export async function finishAuthentication(opts: {
       backedUp: verification.authenticationInfo.credentialBackedUp,
       lastUsedAt: new Date()
     })
-    .where(eq(passkeys.id, credential.id))
+    .where(eq(passkeys.id, stored.id))
     .returning();
 
-  return { ok: true, passkey: updated[0], userId: credential.userId };
+  return { ok: true, passkey: updated[0], userId: stored.userId };
 }
 
 export function publicPasskey(p: Passkey) {

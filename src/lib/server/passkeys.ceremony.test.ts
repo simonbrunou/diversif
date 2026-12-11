@@ -357,6 +357,47 @@ describe('finishAuthentication', () => {
     expect(result.ok).toBe(false);
   });
 
+  it('runs the verifier on an unknown credential and still fails when it verifies', async () => {
+    const u = await seedUser();
+    await seedPasskey(u.id);
+    mocks.verifyAuthenticationResponse.mockResolvedValue({
+      verified: true,
+      authenticationInfo: { newCounter: 1, credentialBackedUp: false }
+    });
+    const response = authResponse('missing');
+
+    const result = await finishAuthentication({
+      response,
+      expectedChallenge: 'ch',
+      expectedOrigin: 'https://example.com',
+      expectedRPID: 'example.com'
+    });
+
+    expect(result).toEqual({ ok: false, error: PASSKEY_AUTH_FAILED_MESSAGE });
+    expect(mocks.verifyAuthenticationResponse).toHaveBeenCalledTimes(1);
+    const args = mocks.verifyAuthenticationResponse.mock.calls[0][0];
+    expect(args).toMatchObject({
+      expectedChallenge: 'ch',
+      expectedOrigin: 'https://example.com',
+      expectedRPID: 'example.com',
+      requireUserVerification: false
+    });
+    expect(args.response).toBe(response);
+    expect(await findPasskey(args.credential.id)).toBeUndefined();
+  });
+
+  it('returns the uniform failure message on an unknown credential when the verifier throws', async () => {
+    mocks.verifyAuthenticationResponse.mockRejectedValue(new Error('bad'));
+    const result = await finishAuthentication({
+      response: authResponse('missing'),
+      expectedChallenge: 'ch',
+      expectedOrigin: 'https://example.com',
+      expectedRPID: 'example.com'
+    });
+    expect(mocks.verifyAuthenticationResponse).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({ ok: false, error: PASSKEY_AUTH_FAILED_MESSAGE });
+  });
+
   it('cascades deletion when the owning user is removed', async () => {
     const u = await seedUser();
     await seedPasskey(u.id);
