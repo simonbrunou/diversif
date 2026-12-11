@@ -394,6 +394,7 @@ describe('finishAuthentication', () => {
       expectedOrigin: 'https://example.com',
       expectedRPID: 'example.com'
     });
+    expect(mocks.verifyAuthenticationResponse).toHaveBeenCalledTimes(1);
     expect(result).toEqual({ ok: false, error: PASSKEY_AUTH_FAILED_MESSAGE });
   });
 

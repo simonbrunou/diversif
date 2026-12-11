@@ -338,11 +338,15 @@ export async function finishAuthentication(opts: {
 }): Promise<AuthenticationResult> {
   const stored = await findPasskey(opts.response.id);
   // A credential id that matches no stored passkey still goes through the
-  // verifier, against the decoy key with counter 0, and its result is
-  // discarded. Both branches then decode the response, check challenge,
-  // origin and RP ID, import a key and check a signature, so "no such
-  // credential" costs about what "stored ES256 passkey, wrong signature" costs.
-  // A stored key of another algorithm (EdDSA, RS256) costs differently.
+  // verifier, against the decoy key with counter 0. On both branches the
+  // verifier decodes the response, checks challenge, origin, RP ID and
+  // counter, and stops at the first check that fails. A response that passes
+  // them reaches the signature check, so with an unknown id it costs about
+  // what it costs against a stored ES256 passkey with a wrong signature. The
+  // costs differ for a stored key of another algorithm (EdDSA, RS256), and
+  // for a stored counter above 0 with a response counter at or below it: the
+  // stored passkey fails at the counter check, the decoy goes on to the
+  // signature check.
   const credential: WebAuthnCredential = stored
     ? {
         id: stored.id,
