@@ -16,7 +16,7 @@ import {
 } from '@lucide/svelte';
 import * as m from '#lib/paraglide/messages.js';
 
-export type CategoryColor = 'mint' | 'peach' | 'butter' | 'sky' | 'lilac' | 'primary';
+type CategoryColor = 'mint' | 'peach' | 'butter' | 'sky' | 'lilac' | 'primary';
 
 export const CATEGORIES = [
   { id: 'legumes', label: 'Légumes', color: 'mint', icon: Carrot },
@@ -81,7 +81,7 @@ export function getCategoryIcon(id: string): LucideIcon {
   return CATEGORIES.find((c) => c.id === id)?.icon ?? Utensils;
 }
 
-export type CategoryClasses = {
+type CategoryClasses = {
   tint: string;
   ring: string;
   text: string;

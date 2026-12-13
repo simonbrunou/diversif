@@ -15,7 +15,7 @@ export const SYMPTOM_LABELS = [
 
 export type SymptomLabel = (typeof SYMPTOM_LABELS)[number];
 
-export type Severity = 'neutral' | 'warn' | 'severe';
+type Severity = 'neutral' | 'warn' | 'severe';
 
 const SEVERE: ReadonlySet<SymptomLabel> = new Set([
   'gonflement',

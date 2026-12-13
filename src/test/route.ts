@@ -13,7 +13,7 @@ type CookieRecord = { value: string; opts: CookieOptions };
  * `delete` kept as mocks so tests can read their calls, and `_store` holding
  * each cookie's value and options.
  */
-export type FakeCookies = Cookies & {
+type FakeCookies = Cookies & {
   get: Mock<(name: string) => string | undefined>;
   set: Mock<(name: string, value: string, opts?: CookieOptions) => void>;
   delete: Mock<(name: string, opts?: CookieOptions) => void>;

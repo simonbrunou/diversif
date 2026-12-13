@@ -24,7 +24,7 @@ const CLEANUP_MONITOR_CONFIG = {
 // on live throttling and only consumes memory.
 const RATE_LIMIT_MAX_AGE_MS = 1000 * 60 * 60;
 
-export type CleanupResult = {
+type CleanupResult = {
   expiredSessions: number;
   expiredInvitations: number;
   expiredChallenges: number;

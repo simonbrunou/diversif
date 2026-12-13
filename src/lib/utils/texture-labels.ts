@@ -13,5 +13,3 @@ const LABEL_FNS: Record<TextureKey, () => string> = {
 export function getTextureLabel(key: TextureKey): string {
   return LABEL_FNS[key]();
 }
-
-export type { TextureKey };

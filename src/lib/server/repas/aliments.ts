@@ -6,7 +6,7 @@ import { normalize } from '#lib/utils/search.js';
 import { refuse, type Tx } from './core';
 import type { AlimentChoice } from './fields';
 
-export type Aliment = typeof foods.$inferSelect;
+type Aliment = typeof foods.$inferSelect;
 
 /**
  * Resolve the aliments a form names, inside the repas transaction: catalog ids

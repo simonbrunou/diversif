@@ -37,7 +37,7 @@ export type LogDraft = {
   preparedMeal: PreparedMealChoice;
 };
 
-export type EntryEditDraft = {
+type EntryEditDraft = {
   aliments: AlimentChoice;
   givenAt: Date;
   reaction: ReactionEdit;
@@ -45,7 +45,7 @@ export type EntryEditDraft = {
   notes: string | null;
 };
 
-export type MealEditDraft = {
+type MealEditDraft = {
   givenAt: Date;
   texture: TextureKey | null;
   notes: string | null;

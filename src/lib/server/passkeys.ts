@@ -128,7 +128,7 @@ function buildDecoyPublicKey(): Uint8Array<ArrayBuffer> {
   return isoCBOR.encode(key);
 }
 
-export type StoredChallenge = {
+type StoredChallenge = {
   token: string;
   challenge: string;
   expiresAt: Date;
@@ -258,7 +258,7 @@ export async function buildAuthenticationOptions(opts: {
   });
 }
 
-export type RegistrationResult = { ok: true; passkey: Passkey } | { ok: false; error: string };
+type RegistrationResult = { ok: true; passkey: Passkey } | { ok: false; error: string };
 
 export async function finishRegistration(opts: {
   userId: number;
@@ -322,7 +322,7 @@ export async function finishRegistration(opts: {
   return { ok: true, passkey: inserted[0] };
 }
 
-export type AuthenticationResult =
+type AuthenticationResult =
   { ok: true; passkey: Passkey; userId: number } | { ok: false; error: string };
 
 // Single error string returned for every failure mode in finishAuthentication

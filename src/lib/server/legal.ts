@@ -1,4 +1,4 @@
-export type LegalIdentity = {
+type LegalIdentity = {
   controllerName: string;
   controllerEmail: string;
   controllerAddress: string;

@@ -55,13 +55,13 @@ type Logged = {
   milestones: Milestones;
 };
 
-export type LogResult =
+type LogResult =
   | RepasRefusal
   | ({ ok: true; replayed: false } & Logged)
   /** An idempotency-key replay: nothing was written, `redirect` is the first submit's. */
   | { ok: true; replayed: true; redirect: string };
 
-export type RepasView = {
+type RepasView = {
   entry: {
     id: number;
     foodId: number;

@@ -28,7 +28,7 @@ const SNAP_RESET_MS = 240;
 // can't flash on its way out.
 const DISMISS_RESET_MS = 400;
 
-export type BottomSheetDragOptions = {
+type BottomSheetDragOptions = {
   /**
    * True only when the sheet is currently rendered as a bottom sheet
    * (i.e. `resolvedSide === 'bottom'`). All pointer handlers early-return
@@ -42,7 +42,7 @@ export type BottomSheetDragOptions = {
   close: () => void;
 };
 
-export type BottomSheetDrag = {
+type BottomSheetDrag = {
   /**
    * Inline style string to apply to the sheet container during drag /
    * snap-back / dismiss-from-drag. Undefined the rest of the time so the

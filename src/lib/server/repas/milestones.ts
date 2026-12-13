@@ -33,7 +33,7 @@ function countCategoriesCovered(tx: Tx, childId: number): number {
   );
 }
 
-export type MilestoneBaseline = {
+type MilestoneBaseline = {
   priorEntryCount: number;
   priorCategoriesCovered: number;
   priorAllergens: AllergenHistory; // pre-insert
