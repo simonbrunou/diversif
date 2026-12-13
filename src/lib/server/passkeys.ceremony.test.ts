@@ -501,7 +501,7 @@ describe('finishAuthentication', () => {
       return { result, lastUsedAt, row: await findPasskey('cred-id') };
     }
 
-    it('passes counter 0 to the verifier whatever the stored counter', async () => {
+    it('passes counter 0 to the verifier when the stored counter is 5', async () => {
       await authenticate(5, 6);
       expect(mocks.verifyAuthenticationResponse.mock.calls[0][0].credential.counter).toBe(0);
     });
