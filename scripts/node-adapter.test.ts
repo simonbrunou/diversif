@@ -85,7 +85,7 @@ beforeAll(async () => {
   await nodeAdapter({ out }).adapt(builder);
   const maps = Object.keys(clientFiles).filter((file) => file.endsWith('.map'));
   mapsOnDiskAfterAdapt = maps.map((file) => existsSync(path.join(out, 'client', file)));
-  // The Sentry hook's delete, after the adapter (filesToDeleteAfterUpload).
+  // The Sentry hook's delete, after the adapter (sourcemaps.delete).
   for (const file of maps) rmSync(path.join(out, 'client', file));
 
   const adapterDir = path.dirname(

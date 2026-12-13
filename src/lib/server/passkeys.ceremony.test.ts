@@ -84,6 +84,19 @@ describe('listPasskeys / findPasskey / deletePasskey / renamePasskey', () => {
   });
 });
 
+// ES384 stays out of the algorithms registration offers and verifies, to keep
+// the decoy's timing match (#816); the rest of SimpleWebAuthn's default list
+// stays, in its order. ML-DSA-44 heads that list only where the runtime
+// supports it, so the order check leaves it out.
+function expectAlgorithmsWithoutES384(ids: number[]) {
+  expect(ids).not.toContain(cose.COSEALG.ES384);
+  expect(ids.filter((id) => id !== cose.COSEALG.ML_DSA_44)).toEqual([
+    cose.COSEALG.EdDSA,
+    cose.COSEALG.ES256,
+    cose.COSEALG.RS256
+  ]);
+}
+
 describe('buildRegistrationOptions', () => {
   it('passes the right RP context and excludes existing credentials', async () => {
     const u = await seedUser();
@@ -105,12 +118,7 @@ describe('buildRegistrationOptions', () => {
     expect(args.userName).toBe(u.email);
     expect(args.userDisplayName).toBe(u.displayName);
     expect(args.excludeCredentials).toEqual([{ id: 'existing', transports: ['usb', 'internal'] }]);
-    // ES384 left out to keep the decoy's timing match (#816); the rest of
-    // SimpleWebAuthn's default list stays, in its order.
-    expect(args.supportedAlgorithmIDs).not.toContain(cose.COSEALG.ES384);
-    expect(args.supportedAlgorithmIDs).toEqual(
-      expect.arrayContaining([cose.COSEALG.EdDSA, cose.COSEALG.ES256, cose.COSEALG.RS256])
-    );
+    expectAlgorithmsWithoutES384(args.supportedAlgorithmIDs);
   });
 
   // The defensive parseTransports() helper used to swallow malformed text-
@@ -179,6 +187,9 @@ describe('finishRegistration', () => {
         expectedOrigin: 'https://example.com',
         expectedRPID: 'example.com'
       })
+    );
+    expectAlgorithmsWithoutES384(
+      mocks.verifyRegistrationResponse.mock.calls[0][0].supportedAlgorithmIDs
     );
   });
 
