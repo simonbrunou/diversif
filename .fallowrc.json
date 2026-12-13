@@ -29,13 +29,12 @@
   //    explicit `plugins` entry in .prettierrc).
   "ignoreDependencies": ["prettier-plugin-svelte", "prettier-plugin-tailwindcss"],
 
+  // Since 3.56 Fallow's Svelte plugin credits each SvelteKit route option in
+  // the route files that accept it, so the options need no entry here: pages
+  // all six (`prerender`, `ssr`, `csr`, `trailingSlash`, `config`, `entries`),
+  // layouts all but `entries`, server endpoints `prerender`, `trailingSlash`,
+  // `config` and `entries`. An option in a file that ignores it stays reported.
   "ignoreExports": [
-    {
-      // SvelteKit page options (`export const prerender`, `ssr`, `csr`, ...) are
-      // a framework contract consumed by the build, never imported by name.
-      "file": "src/routes/**/+*.ts",
-      "exports": ["prerender", "ssr", "csr", "trailingSlash", "config", "entries"]
-    },
     {
       // Each UI primitive declares its own component-scoped `Variant` prop union.
       // Same name, different types by design — not a shared barrel to dedupe.
