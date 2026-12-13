@@ -497,4 +497,52 @@ describe('finishAuthentication', () => {
       'usb'
     ]);
   });
+
+  // The verifier gets counter 0 so a stored counter above 0 does not make it
+  // stop at its counter check before the signature check (#816);
+  // finishAuthentication applies the counter rule after it.
+  describe('signature counter', () => {
+    async function authenticate(storedCounter: number, newCounter: number) {
+      const u = await seedUser();
+      const lastUsedAt = new Date('2026-01-01T00:00:00Z');
+      await seedPasskey(u.id, { counter: storedCounter, backedUp: false, lastUsedAt });
+      mocks.verifyAuthenticationResponse.mockResolvedValue({
+        verified: true,
+        authenticationInfo: { newCounter, credentialBackedUp: true }
+      });
+      const result = await finishAuthentication({
+        response: authResponse(),
+        expectedChallenge: 'ch',
+        expectedOrigin: 'https://example.com',
+        expectedRPID: 'example.com'
+      });
+      return { result, lastUsedAt, row: await findPasskey('cred-id') };
+    }
+
+    it('passes counter 0 to the verifier when the stored counter is 5', async () => {
+      await authenticate(5, 6);
+      expect(mocks.verifyAuthenticationResponse.mock.calls[0][0].credential.counter).toBe(0);
+    });
+
+    it.each([3, 5])(
+      'refuses a response counter of %i against a stored counter of 5 and keeps the row',
+      async (newCounter) => {
+        const { result, lastUsedAt, row } = await authenticate(5, newCounter);
+        expect(result).toEqual({ ok: false, error: PASSKEY_AUTH_FAILED_MESSAGE });
+        expect(row).toMatchObject({ counter: 5, backedUp: false, lastUsedAt });
+      }
+    );
+
+    it('accepts a response counter above the stored one and stores it', async () => {
+      const { result, row } = await authenticate(5, 6);
+      expect(result.ok).toBe(true);
+      expect(row?.counter).toBe(6);
+    });
+
+    it('accepts counter 0 against a stored counter of 0 (a passkey that does not count)', async () => {
+      const { result, row } = await authenticate(0, 0);
+      expect(result.ok).toBe(true);
+      expect(row?.counter).toBe(0);
+    });
+  });
 });

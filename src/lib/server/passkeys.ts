@@ -354,20 +354,23 @@ export async function finishAuthentication(opts: {
 }): Promise<AuthenticationResult> {
   const stored = await findPasskey(opts.response.id);
   // A credential id that matches no stored passkey still goes through the
-  // verifier, against the decoy key with counter 0. On both branches the
-  // verifier runs the same checks in the same order and stops at the first
-  // that fails. A response that passes every check before the signature check
-  // reaches it, so with an unknown id it costs about what it costs against a
-  // stored ES256 passkey with a wrong signature. The costs differ for a stored
-  // key of another algorithm (ML-DSA-44, EdDSA, RS256), and for a stored
-  // counter above 0 with a response counter at or below it: the stored passkey
-  // fails at the counter check, the decoy goes on to the signature check
-  // (#816).
+  // verifier, against the decoy key. On both branches the verifier runs the
+  // same checks in the same order and stops at the first that fails. A
+  // response that passes every check before the signature check reaches it,
+  // so with an unknown id it costs about what it costs against a stored ES256
+  // passkey with a wrong signature. The costs differ for a stored key of
+  // another algorithm (ML-DSA-44, EdDSA, RS256).
+  //
+  // The verifier gets counter 0 on both branches. It checks the counter before
+  // the signature, so a stored counter above 0, against a response counter at
+  // or below it, would make a known id fail there, sooner than the decoy, and
+  // tell the caller that the id exists (#816). The counter rule runs below
+  // instead, once the verifier has checked the signature.
   const credential: WebAuthnCredential = stored
     ? {
         id: stored.id,
         publicKey: base64UrlToBuffer(stored.publicKey),
-        counter: stored.counter,
+        counter: 0,
         transports: stored.transports
       }
     : { id: opts.response.id, publicKey: DECOY_PUBLIC_KEY, counter: 0 };
@@ -395,10 +398,18 @@ export async function finishAuthentication(opts: {
     return { ok: false, error: PASSKEY_AUTH_FAILED_MESSAGE };
   }
 
+  // The verifier's counter rule, which never fails against counter 0: once
+  // either counter is above 0, the response counter must exceed the stored
+  // one. A response that fails it leaves the stored row as it was.
+  const { newCounter } = verification.authenticationInfo;
+  if ((newCounter > 0 || stored.counter > 0) && newCounter <= stored.counter) {
+    return { ok: false, error: PASSKEY_AUTH_FAILED_MESSAGE };
+  }
+
   const updated = await db
     .update(passkeys)
     .set({
-      counter: verification.authenticationInfo.newCounter,
+      counter: newCounter,
       backedUp: verification.authenticationInfo.credentialBackedUp,
       lastUsedAt: new Date()
     })
