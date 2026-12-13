@@ -84,10 +84,11 @@ const SENTRY_BUILD_OPTIONS = {
       : {})
   },
   sourcemaps: {
-    // build.sourcemap is set explicitly below: remove every map after
-    // upload so the runtime image holds none. nodeAdapter() keeps them out of
-    // adapter-node's asset table, so their URLs answer 404 (#722).
-    filesToDeleteAfterUpload: ['./build/**/*.map', './.svelte-kit/output/**/*.map']
+    // build.sourcemap is set explicitly below, so remove every map of the
+    // build, uploaded or not, and the runtime image holds none. nodeAdapter()
+    // keeps them out of adapter-node's asset table, so their URLs answer 404
+    // (#722).
+    delete: true
   }
 };
 
