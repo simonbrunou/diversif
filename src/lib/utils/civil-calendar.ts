@@ -21,7 +21,7 @@
 import { parisDateParts } from './paris-date';
 
 /** A calendar date as a day number: days since 1970-01-01. */
-export type CivilDay = number;
+type CivilDay = number;
 
 /** 24 hours in ms: a duration, for TTLs. */
 export const DAY_MS = 86_400_000;

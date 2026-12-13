@@ -371,9 +371,11 @@ describe('client Session Replay', () => {
 
 describe('client capture outside handleError', () => {
   // The SDK's global handler, where a rejection SvelteKit never catches lands
-  // (a root chunk failing to load before hydration, DIVERSIF-D).
+  // (a root chunk failing to load before hydration, DIVERSIF-D). SDK 11.27
+  // listens for the window's `unhandledrejection` event; happy-dom has no
+  // PromiseRejectionEvent, so the reason rides on a plain Event.
   function unhandledRejection(reason: unknown) {
-    (globalThis.onunhandledrejection as (event: { reason: unknown }) => void)({ reason });
+    globalThis.dispatchEvent(Object.assign(new Event('unhandledrejection'), { reason }));
   }
 
   it('drops a network failure that never went through handleError', async () => {

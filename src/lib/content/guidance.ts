@@ -147,7 +147,7 @@ export const STAGES = [
 // Key principles
 // ---------------------------------------------------------------------------
 
-export type KeyPrinciple = {
+type KeyPrinciple = {
   id: string;
   title: string;
   body: string;
@@ -221,7 +221,7 @@ export const KEY_PRINCIPLES: readonly KeyPrinciple[] = [
 // Per-allergen guidance
 // ---------------------------------------------------------------------------
 
-export type AllergenGuidance = {
+type AllergenGuidance = {
   id: AllergenId;
   timing: string;
   why: string;
@@ -432,7 +432,7 @@ export const ALLERGEN_GUIDANCE: Record<AllergenId, AllergenGuidance> = {
 // Per-category guidance
 // ---------------------------------------------------------------------------
 
-export type CategoryGuidance = {
+type CategoryGuidance = {
   id: CategoryId;
   why: string;
   whenStart: string;
@@ -548,7 +548,7 @@ export const CATEGORY_GUIDANCE: Record<CategoryId, CategoryGuidance> = {
 // Texture progression
 // ---------------------------------------------------------------------------
 
-export type TextureStep = {
+type TextureStep = {
   ageMonths: number;
   texture: string;
   examples: string[];
@@ -607,7 +607,7 @@ export const TEXTURE_PROGRESSION: readonly TextureStep[] = [
 // Forbidden / restricted foods
 // ---------------------------------------------------------------------------
 
-export type ForbiddenFood = {
+type ForbiddenFood = {
   id: string;
   name: string;
   /** Human-readable age gate for the guidance UI ("< 12 mois", "À retarder"). */
@@ -730,7 +730,7 @@ export const FORBIDDEN_FOODS: readonly ForbiddenFood[] = [
 // Choking hazards
 // ---------------------------------------------------------------------------
 
-export type ChokingHazard = {
+type ChokingHazard = {
   food: string;
   rule: string;
 };
@@ -761,7 +761,7 @@ export const CHOKING_HAZARDS: readonly ChokingHazard[] = [
 // Reaction guidance
 // ---------------------------------------------------------------------------
 
-export type ReactionGuidance = {
+type ReactionGuidance = {
   level: 'inconfort' | 'reaction';
   title: string;
   signs: string[];
@@ -838,7 +838,7 @@ export const APPROACHES = {
 // Tips pool (rotated contextually)
 // ---------------------------------------------------------------------------
 
-export type Tip = {
+type Tip = {
   id: string;
   body: string;
   stages?: StageId[];
@@ -1024,7 +1024,7 @@ export function getStageForAgeMonths(months: number): Stage {
   return months < 4 ? STAGES[0] : STAGES[STAGES.length - 1];
 }
 
-export type TipContext = {
+type TipContext = {
   stageId?: StageId;
   categoryId?: CategoryId;
   allergenId?: AllergenId;
@@ -1064,7 +1064,7 @@ export function pickRotatingTip(tips: Tip[], seed: number, now: number = Date.no
 // Bento helper
 // ---------------------------------------------------------------------------
 
-export type BentoStage = {
+type BentoStage = {
   id: StageId;
   title: string;
   oneLiner: string;

@@ -102,7 +102,7 @@ function errorPageMessage(caught: Caught): string {
  * one for a page the parent never opened. Some never reach handleError:
  * SvelteKit 3 imports the root layout and root error chunks before hydrating,
  * outside its try/catch, so a failed load reaches the SDK's global
- * onunhandledrejection handler instead (DIVERSIF-D); the SDK's universal-load
+ * unhandledrejection listener instead (DIVERSIF-D); the SDK's universal-load
  * wrapper reports load errors before handleError sees them. Not
  * `ignoreErrors`: it matches the message alone, while isNetworkFailure also
  * requires the TypeError.

@@ -43,7 +43,7 @@ export type ReminderContext = {
 };
 
 /** The facts child-history.ts derives for the rules, all anchored on `now`. */
-export type ReminderInput = ReminderContext & {
+type ReminderInput = ReminderContext & {
   childId: number;
   now: number;
   /** Every entry, newest first. */

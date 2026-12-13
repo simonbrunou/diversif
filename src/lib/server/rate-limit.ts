@@ -23,7 +23,7 @@
 
 import type { RequestEvent } from '@sveltejs/kit';
 
-export type RateLimitResult = {
+type RateLimitResult = {
   allowed: boolean;
   remaining: number;
   retryAfterSeconds: number;
@@ -48,7 +48,7 @@ const RATE_LIMIT_MAX_ENTRIES = 10_000;
 
 const store = new Map<string, Bucket>();
 
-export type RateLimitOptions = {
+type RateLimitOptions = {
   /** Bucket name used as a prefix in the key (e.g. 'login'). */
   name: string;
   /** Maximum hits allowed within `windowMs` for a single key. */

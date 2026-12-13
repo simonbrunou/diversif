@@ -24,7 +24,7 @@ export type Milestones = {
   categories: { before: number; after: number };
 };
 
-export type MilestoneKind =
+type MilestoneKind =
   | { kind: 'all-allergens' }
   | { kind: 'first-allergen'; allergenType: string }
   | { kind: 'first-food' }

@@ -4,7 +4,7 @@ import { foodEntries, symptoms } from './schema';
 import { severityOf, type SymptomLabel } from '#lib/content/symptoms.js';
 import type { ReactionId } from '#lib/utils/reactions.js';
 
-export interface InsertSymptomInput {
+interface InsertSymptomInput {
   foodEntryId: number;
   childId: number;
   observedAt: Date;
@@ -14,7 +14,7 @@ export interface InsertSymptomInput {
   currentReaction: ReactionId;
 }
 
-export interface InsertSymptomResult {
+interface InsertSymptomResult {
   symptomId: number;
   promotedTo: Exclude<ReactionId, 'ras'> | null;
 }

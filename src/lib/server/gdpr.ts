@@ -3,7 +3,7 @@ import { db } from './db';
 import { audit } from './audit';
 import { children, memberships, sessions, users } from './db/schema';
 
-export type DeletionSummary = {
+type DeletionSummary = {
   deletedChildren: number;
   promotedMemberships: number;
   removedMemberships: number;

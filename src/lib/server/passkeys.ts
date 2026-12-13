@@ -3,6 +3,7 @@ import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { and, eq, lt } from 'drizzle-orm';
 import {
   generateRegistrationOptions,
+  getDefaultSupportedAlgorithmIDs,
   verifyRegistrationResponse,
   generateAuthenticationOptions,
   verifyAuthenticationResponse
@@ -128,7 +129,7 @@ function buildDecoyPublicKey(): Uint8Array<ArrayBuffer> {
   return isoCBOR.encode(key);
 }
 
-export type StoredChallenge = {
+type StoredChallenge = {
   token: string;
   challenge: string;
   expiresAt: Date;
@@ -216,6 +217,19 @@ export async function renamePasskey(
   return updated.length > 0;
 }
 
+/**
+ * The public key algorithms a new passkey may use, offered at registration
+ * and enforced when its response is verified. SimpleWebAuthn 14.2 put ES384
+ * first after ML-DSA-44 in its default list. A failed P-384 verify costs
+ * about ten times a P-256 one (500 us against 48 us under Bun 1.4.5), so an
+ * ES384 passkey would widen the timing gap that finishAuthentication's ES256
+ * decoy closes (#816). This is the default list minus ES384, the list 14.1
+ * used.
+ */
+function supportedAlgorithmIDs(): number[] {
+  return getDefaultSupportedAlgorithmIDs().filter((id) => id !== cose.COSEALG.ES384);
+}
+
 export async function buildRegistrationOptions(opts: {
   userId: number;
   email: string;
@@ -233,6 +247,7 @@ export async function buildRegistrationOptions(opts: {
     userName: opts.email,
     userDisplayName: opts.displayName,
     attestationType: 'none',
+    supportedAlgorithmIDs: supportedAlgorithmIDs(),
     excludeCredentials: existing.map((c) => ({
       id: c.id,
       transports: c.transports
@@ -258,7 +273,7 @@ export async function buildAuthenticationOptions(opts: {
   });
 }
 
-export type RegistrationResult = { ok: true; passkey: Passkey } | { ok: false; error: string };
+type RegistrationResult = { ok: true; passkey: Passkey } | { ok: false; error: string };
 
 export async function finishRegistration(opts: {
   userId: number;
@@ -275,6 +290,7 @@ export async function finishRegistration(opts: {
       expectedChallenge: opts.expectedChallenge,
       expectedOrigin: opts.expectedOrigin,
       expectedRPID: opts.expectedRPID,
+      supportedAlgorithmIDs: supportedAlgorithmIDs(),
       // Deliberate downgrade. We request `userVerification: 'preferred'` at
       // options-generation time but accept responses without UV here, so
       // hardware authenticators that don't surface a PIN/biometric (e.g.
@@ -322,7 +338,7 @@ export async function finishRegistration(opts: {
   return { ok: true, passkey: inserted[0] };
 }
 
-export type AuthenticationResult =
+type AuthenticationResult =
   { ok: true; passkey: Passkey; userId: number } | { ok: false; error: string };
 
 // Single error string returned for every failure mode in finishAuthentication
@@ -343,7 +359,7 @@ export async function finishAuthentication(opts: {
   // response that passes every check before the signature check reaches it,
   // so with an unknown id it costs about what it costs against a stored ES256
   // passkey with a wrong signature. The costs differ for a stored key of
-  // another algorithm (EdDSA, RS256).
+  // another algorithm (ML-DSA-44, EdDSA, RS256).
   //
   // The verifier gets counter 0 on both branches. It checks the counter before
   // the signature, so a stored counter above 0, against a response counter at

@@ -23,7 +23,7 @@ type PasskeyErrorKey =
   | 'errorsAccountPasskeyAuthFailed'
   | 'errorsAccountPasskeyGenericError';
 
-export type PasskeyAuthResult =
+type PasskeyAuthResult =
   | { ok: true }
   | {
       ok: false;

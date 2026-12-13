@@ -29,7 +29,7 @@ export const FONT_SIZE_PX: Readonly<Record<string, number>> = {
   '5xl': 48
 };
 
-export type RampStep = {
+type RampStep = {
   /** The bold name of the step's bullet in DESIGN.md's Hierarchy section. */
   name: string;
   /** The classes that set it, as DESIGN.md writes them. */

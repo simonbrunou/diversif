@@ -69,7 +69,7 @@ export function absoluteUrl(origin: string, path: string): string {
   return `${base}${p}`;
 }
 
-export type BreadcrumbItem = { name: string; path: string };
+type BreadcrumbItem = { name: string; path: string };
 
 export function breadcrumbJsonLd(origin: string, items: BreadcrumbItem[]) {
   return {

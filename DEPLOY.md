@@ -157,7 +157,7 @@ infra/config, not code; C1 is a human test no agent can run.
          resource. Either switch the Coolify service to a Docker Compose
          deployment (reusing `docker-compose.yml` with the `backup` profile against the same
          `/app/data` volume) or add a second Coolify service running
-         `litestream/litestream:0.5.17 replicate -config /etc/litestream.yml`
+         `litestream/litestream:0.5.20 replicate -config /etc/litestream.yml`
          mounted read-write on the same volume as the app, with
          `DATABASE_PATH=/app/data/diversif.db` (required — `litestream.yml`'s
          `path: ${DATABASE_PATH}` resolves to nothing without it) alongside

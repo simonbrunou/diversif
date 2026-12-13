@@ -84,10 +84,13 @@ const SENTRY_BUILD_OPTIONS = {
       : {})
   },
   sourcemaps: {
-    // build.sourcemap is set explicitly below: remove every map after
-    // upload so the runtime image holds none. nodeAdapter() keeps them out of
-    // adapter-node's asset table, so their URLs answer 404 (#722).
-    filesToDeleteAfterUpload: ['./build/**/*.map', './.svelte-kit/output/**/*.map']
+    // build.sourcemap is set explicitly below, so ask for the delete: the
+    // plugin then removes every map that ./.*/**/*.map (the repo root's
+    // dot-directories, .svelte-kit/output included) or ./build/**/*.map
+    // matches, also when the upload fails, and the runtime image holds none.
+    // nodeAdapter() keeps them out of adapter-node's asset table, so their
+    // URLs answer 404 (#722).
+    delete: true
   }
 };
 
@@ -126,8 +129,8 @@ export default defineConfig({
     //
     // With the token, its post `buildApp` hook runs after SvelteKit's adapter:
     // it creates the release and its deploy marker, uploads the maps of the
-    // adapter output (./build) and deletes every file that
-    // filesToDeleteAfterUpload matches, also when the upload fails. The repo's
+    // adapter output (./build) and deletes the maps that `sourcemaps.delete`
+    // names above, also when the upload fails. The repo's
     // own after-adapter upload step did the same until #476.
     sentrySvelteKit({
       autoUploadSourceMaps: Boolean(process.env.SENTRY_AUTH_TOKEN),
