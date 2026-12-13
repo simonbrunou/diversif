@@ -3,6 +3,7 @@ import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { and, eq, lt } from 'drizzle-orm';
 import {
   generateRegistrationOptions,
+  getDefaultSupportedAlgorithmIDs,
   verifyRegistrationResponse,
   generateAuthenticationOptions,
   verifyAuthenticationResponse
@@ -233,6 +234,13 @@ export async function buildRegistrationOptions(opts: {
     userName: opts.email,
     userDisplayName: opts.displayName,
     attestationType: 'none',
+    // SimpleWebAuthn 14.2 put ES384 first after ML-DSA-44 in its default list.
+    // A failed P-384 verify costs about ten times a P-256 one (500 us against
+    // 48 us under Bun 1.4.5), so an ES384 passkey would widen the timing gap
+    // finishAuthentication's ES256 decoy closes (#816). Offer the 14.1 list.
+    supportedAlgorithmIDs: getDefaultSupportedAlgorithmIDs().filter(
+      (id) => id !== cose.COSEALG.ES384
+    ),
     excludeCredentials: existing.map((c) => ({
       id: c.id,
       transports: c.transports

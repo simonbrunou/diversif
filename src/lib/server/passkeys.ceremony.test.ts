@@ -26,6 +26,7 @@ import {
 } from './passkeys';
 import { users } from './db/schema';
 import { eq } from 'drizzle-orm';
+import { cose } from '@simplewebauthn/server/helpers';
 import { seedPasskey, seedUser } from './passkeys-test-fixtures';
 
 beforeEach(async () => {
@@ -104,6 +105,12 @@ describe('buildRegistrationOptions', () => {
     expect(args.userName).toBe(u.email);
     expect(args.userDisplayName).toBe(u.displayName);
     expect(args.excludeCredentials).toEqual([{ id: 'existing', transports: ['usb', 'internal'] }]);
+    // ES384 left out to keep the decoy's timing match (#816); the rest of
+    // SimpleWebAuthn's default list stays, in its order.
+    expect(args.supportedAlgorithmIDs).not.toContain(cose.COSEALG.ES384);
+    expect(args.supportedAlgorithmIDs).toEqual(
+      expect.arrayContaining([cose.COSEALG.EdDSA, cose.COSEALG.ES256, cose.COSEALG.RS256])
+    );
   });
 
   // The defensive parseTransports() helper used to swallow malformed text-
