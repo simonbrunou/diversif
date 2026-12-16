@@ -29,7 +29,7 @@
 
   <section lang="fr" class="mt-8 space-y-3">
     <header class="space-y-2">
-      <h1 class="font-display text-3xl italic">Mentions légales</h1>
+      <h1 class="font-display text-3xl font-bold tracking-tight">Mentions légales</h1>
       <p class="text-sm leading-relaxed">Dernière mise à jour : 4 mai 2026.</p>
     </header>
 

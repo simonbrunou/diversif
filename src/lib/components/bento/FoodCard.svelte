@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { ChevronRight } from '@lucide/svelte';
+  import FoodPicture from '#lib/components/jardin/FoodPicture.svelte';
   import * as m from '#lib/paraglide/messages.js';
   import { cn } from '#lib/utils/cn.js';
   import { type TextureKey } from '#lib/utils/textures.js';
@@ -25,30 +27,24 @@
   const isLinkable = $derived(!isUntried && !!href);
   const baseClass = $derived(
     cn(
-      'flex flex-col gap-1 rounded-tile bg-canvas p-3 shadow-soft',
-      isLinkable
-        ? 'border border-border/40 transition-transform duration-base ease-soft active:scale-99'
-        : isUntried
-          ? 'border border-dashed border-border'
-          : 'border border-border/40'
+      'flex min-w-0 items-center gap-3 border-b py-3',
+      isLinkable && 'group transition-colors hover:bg-surface-2'
     )
   );
 </script>
 
 {#snippet body()}
-  <p class="text-sm font-bold leading-tight">{name}</p>
-  <p class="text-xs text-ink-soft">
-    {isUntried ? m.carnetFoodCardUntried() : m.carnetFoodCardTried({ count: String(tried) })}
-    {#if texture && !isUntried}
-      <!--
-        Set as data, matching the dashboard feed's treatment. The Label
-        treatment (uppercase + tracking) belongs to compartment labels and
-        eyebrows, not to a fact about the food — it would shout under the
-        food name.
-      -->
-      · <span>{getTextureLabel(texture)}</span>
-    {/if}
-  </p>
+  <FoodPicture {name} {category} />
+  <span class="min-w-0 flex-1">
+    <strong class="block text-sm group-hover:underline">{name}</strong>
+    <span class="mt-1 block text-xs tabular-nums text-ink-soft">
+      {isUntried ? m.carnetFoodCardUntried() : m.carnetFoodCardTried({ count: String(tried) })}
+      {#if texture && !isUntried}
+        · {getTextureLabel(texture)}
+      {/if}
+    </span>
+  </span>
+  {#if isLinkable}<ChevronRight size={16} aria-hidden="true" />{/if}
 {/snippet}
 
 {#if isLinkable && href}

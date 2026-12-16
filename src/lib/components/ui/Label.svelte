@@ -9,7 +9,7 @@
 
 <label
   class={cn(
-    'text-xs font-semibold uppercase tracking-wider text-ink-soft peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
+    'text-sm font-semibold text-ink peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
     className
   )}
   {...rest}

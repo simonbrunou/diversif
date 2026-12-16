@@ -53,7 +53,7 @@
 >
   <form
     method="POST"
-    class="grid gap-4"
+    class="grid gap-2 md:gap-4"
     use:enhance={trackSubmission((v) => (submitting = v))}
   >
     <FormError messageKey={form?.errorKey} {form} />
@@ -117,7 +117,7 @@
       />
     </Field>
 
-    <div class="grid gap-2 rounded-md border bg-surface/50 p-3 text-sm">
+    <div class="grid gap-1 rounded-lg border bg-surface/50 p-2 text-sm md:gap-2 md:p-3">
       <label class="flex items-start gap-2">
         <input type="checkbox" name="confirmAge15" required class="mt-0.5" />
         <span>{m.authSignupAge15()}</span>

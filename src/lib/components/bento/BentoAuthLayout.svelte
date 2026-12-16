@@ -1,26 +1,54 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import BentoMark from './BentoMark.svelte';
+  import * as m from '#lib/paraglide/messages.js';
+  import Wordmark from '../jardin/Wordmark.svelte';
+  import garden from '../jardin/garden.svg';
 
   let {
     title,
     subtitle,
     children
-  }: { title: string; subtitle: string; children: Snippet } = $props();
+  }: {
+    title: string;
+    subtitle: string;
+    children: Snippet;
+  } = $props();
 </script>
 
-<div
-  // fallow-ignore-next-line css-token-drift -- the bottom padding adds the device safe-area inset, which no theme token can express
-  class="flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b from-tile-peach via-tile-butter to-canvas px-4 py-12 pb-[calc(3rem+env(safe-area-inset-bottom))]"
->
-  <article class="w-full max-w-md rounded-hero bg-surface px-6 py-8 shadow-lifted">
-    <BentoMark size={44} class="mb-5" />
-    <h1 class="font-display text-3xl italic leading-tight">{title}</h1>
+<div class="garden-wrap grid flex-1 items-center py-3 md:py-6 lg:grid-cols-2 lg:gap-16">
+  <div class="landscape relative hidden self-stretch overflow-hidden rounded-hero lg:block">
+    <p class="p-12 font-display text-5xl leading-tight font-bold tracking-tight text-balance">
+      {m.landingHeroTitle()}
+    </p>
+    <img
+      class="absolute right-0 bottom-0 max-w-none dark:brightness-80"
+      src={garden}
+      alt=""
+      width="1120"
+      height="280"
+    />
+  </div>
+  <article class="mx-auto w-full max-w-md md:px-2 md:py-4">
+    <Wordmark />
+    <h1 class="mt-2 font-display text-3xl leading-tight font-bold md:mt-9 md:text-4xl">{title}</h1>
     {#if subtitle}
       <p class="mt-2 text-sm text-ink-soft">{subtitle}</p>
     {/if}
-    <div class="mt-6">
+    <div class="mt-3 md:mt-6">
       {@render children()}
     </div>
   </article>
 </div>
+
+<style>
+  .landscape {
+    background: hsl(var(--garden-sky));
+    max-height: 40rem;
+    margin-block: auto;
+    height: 100%;
+    min-height: 34rem;
+  }
+  img {
+    width: 202%;
+  }
+</style>

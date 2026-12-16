@@ -73,14 +73,14 @@
 
 <section class="mb-3">
   <SectionHeader>{m.profilCompteTitle()}</SectionHeader>
-  <ul class="flex flex-col gap-2">
+  <ul class="divide-y rounded-hero bg-surface-2 px-4">
     {#each rows as row (row.key)}
       <li>
-        <LinkRow href={row.href}>
+        <LinkRow href={row.href} class="min-h-14 bg-transparent px-0 shadow-none hover:underline">
           <row.icon size={18} class="text-ink-soft" aria-hidden="true" />
-          <span class="flex-1 text-sm font-bold">{row.label}</span>
+          <span class="min-w-0 flex-1 text-sm font-semibold">{row.label}</span>
           {#if row.meta}
-            <span class="text-xs text-ink-soft">{row.meta}</span>
+            <span class="min-w-0 text-right text-xs text-ink-soft">{row.meta}</span>
           {/if}
           <ChevronRight size={16} class="text-ink-soft" aria-hidden="true" />
         </LinkRow>

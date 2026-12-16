@@ -1,6 +1,7 @@
 <script lang="ts">
   import SectionHeader from '#lib/components/ui/SectionHeader.svelte';
   import * as m from '#lib/paraglide/messages.js';
+  import { ChevronRight } from '@lucide/svelte';
   import { cn } from '#lib/utils/cn.js';
 
   type Stage = { id: string; title: string; oneLiner: string };
@@ -14,7 +15,7 @@
 
 <section class="mb-3">
   <SectionHeader>{m.decouvrirStagesTitle()}</SectionHeader>
-  <div class="grid grid-cols-2 gap-3">
+  <div class="grid gap-2">
     {#each stages as stage (stage.id)}
       {@const active = stage.id === activeStageId}
       <!-- No aria-label: the tile's name is its title then its one-liner, the
@@ -25,12 +26,17 @@
         onclick={() => onOpen(stage.id)}
         aria-current={active ? 'step' : undefined}
         class={cn(
-          'rounded-tile bg-tile-lilac p-4 text-left text-tile-lilac-foreground shadow-soft transition-transform duration-base ease-soft hover:scale-101 active:scale-99',
-          active && 'ring-2 ring-primary'
+          'flex items-center gap-4 rounded-tile p-4 text-left transition-colors hover:bg-surface-2',
+          active ? 'bg-surface-2 ring-2 ring-primary' : 'bg-surface'
         )}
       >
-        <p class="font-display text-xl italic leading-tight">{stage.title}</p>
-        <p class="mt-1 text-xs">{stage.oneLiner}</p>
+        <span class="min-w-0 flex-1">
+          <span class="block font-display text-xl font-bold tracking-tight leading-tight">
+            {stage.title}
+          </span>
+          <span class="mt-1 block text-sm text-ink-soft">{stage.oneLiner}</span>
+        </span>
+        <ChevronRight class="shrink-0" size={18} aria-hidden="true" />
       </button>
     {/each}
   </div>

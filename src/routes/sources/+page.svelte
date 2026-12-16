@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeading from '#lib/components/jardin/PageHeading.svelte';
   import Button from '#lib/components/ui/Button.svelte';
   import Callout from '#lib/components/ui/Callout.svelte';
   import Card from '#lib/components/ui/Card.svelte';
@@ -56,15 +57,16 @@
   {/if}
 
   <section lang="fr" class="space-y-8">
-    <header class="space-y-2">
-      <h1 class="text-2xl font-semibold leading-tight md:text-3xl">Sources et références</h1>
-      <p class="max-w-2xl text-sm text-muted-foreground">
+    <PageHeading scene="journal">
+      <h1 class="min-w-0 text-2xl font-bold leading-tight md:text-3xl">Sources et références</h1>
+    </PageHeading>
+      <p class="text-sm leading-relaxed text-ink-soft">
         Toutes les recommandations affichées dans Diversif s'appuient sur des sources publiques et
         vérifiables : institutionnelles (HCSP, Santé publique France, ANSES, OMS), sociétés savantes
         (ESPGHAN, Société Française de Pédiatrie) et études cliniques de référence (LEAP, EAT). En
         cas de doute, consultez votre pédiatre.
       </p>
-    </header>
+
 
     <ul class="grid gap-3">
       {#each ALL_SOURCE_IDS as id (id)}

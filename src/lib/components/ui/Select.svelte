@@ -15,8 +15,8 @@
 <div class="relative">
   <select
     class={cn(
-      'flex h-11 w-full appearance-none rounded-lg border-2 border-border bg-canvas px-4 pr-9 py-2 text-sm text-foreground transition-colors duration-base ease-soft placeholder:text-ink-soft',
-      'focus-visible:outline-none focus-visible:border-primary focus-visible:ring-0',
+      'flex h-11 w-full appearance-none rounded-lg border border-input bg-surface px-4 pr-9 py-2 text-sm text-foreground transition-colors duration-base ease-soft placeholder:text-ink-soft',
+      'focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
       'disabled:cursor-not-allowed disabled:opacity-50',
       className
     )}

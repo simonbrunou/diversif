@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeading from '#lib/components/jardin/PageHeading.svelte';
   import * as Sentry from '@sentry/sveltekit';
   import { onMount } from 'svelte';
   import ChildCardRow from './ChildCardRow.svelte';
@@ -41,50 +42,64 @@
   let reporting = $state(false);
 </script>
 
-<div class="flex flex-col">
-  <section class="mb-3">
-    <SectionHeader>{m.profilChildrenTitle()}</SectionHeader>
+<PageHeading scene="family" title={m.authAccountHeading()} />
+<div class="grid gap-5 md:grid-cols-2 md:gap-10">
+  <div class="min-w-0 space-y-6">
+    <section class="mb-3">
+      <SectionHeader>{m.profilChildrenTitle()}</SectionHeader>
+      {#each children as child (child.id)}
+        <ChildCardRow {child} href={localizedHref(`/child/${child.id}/settings`)} />
+      {/each}
+      <DashedActionRow
+        href={localizedHref('/child/new')}
+        icon={Plus}
+        iconSize={18}
+        class="flex px-4 py-3"
+      >
+        {m.profilChildrenAdd()}
+      </DashedActionRow>
+    </section>
+
     {#each children as child (child.id)}
-      <ChildCardRow {child} href={localizedHref(`/child/${child.id}/settings`)} />
+      <CoparentsSection
+        childName={child.name}
+        coparents={child.coparents}
+        inviteHref={localizedHref(`/child/${child.id}/settings#invite`)}
+      />
     {/each}
-    <DashedActionRow
-      href={localizedHref('/child/new')}
-      icon={Plus}
-      iconSize={18}
-      class="flex px-4 py-3"
-    >
-      {m.profilChildrenAdd()}
-    </DashedActionRow>
-  </section>
+  </div>
+  <div class="min-w-0 space-y-6">
+    <CompteSection {passkeyCount} {locale} {theme} />
+    <RgpdSection />
 
-  {#each children as child (child.id)}
-    <CoparentsSection
-      childName={child.name}
-      coparents={child.coparents}
-      inviteHref={localizedHref(`/child/${child.id}/settings#invite`)}
-    />
-  {/each}
-
-  <CompteSection {passkeyCount} {locale} {theme} />
-  <RgpdSection />
-
-  <section class="mb-3">
-    <SectionHeader>{m.profilLegalTitle()}</SectionHeader>
-    <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-primary-strong">
-      <li><a href={localizedHref('/aide')} class="underline">{m.aideNavLabel()}</a></li>
-      {#if canReport}
+    <section class="mb-3">
+      <SectionHeader>{m.profilLegalTitle()}</SectionHeader>
+      <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-primary-strong">
+        <li><a href={localizedHref('/aide')} class="underline">{m.aideNavLabel()}</a></li>
+        {#if canReport}
+          <li>
+            <button type="button" class="underline" onclick={() => (reporting = true)}>
+              {m.feedbackReportProblem()}
+            </button>
+          </li>
+        {/if}
+        <li><a href={localizedHref('/cgu')} class="underline">{m.chromePublicFooterCGU()}</a></li>
         <li>
-          <button type="button" class="underline" onclick={() => (reporting = true)}>
-            {m.feedbackReportProblem()}
-          </button>
+          <a href={localizedHref('/mentions-legales')} class="underline">
+            {m.chromeLegalLinksMentionsLegales()}
+          </a>
         </li>
-      {/if}
-      <li><a href={localizedHref('/cgu')} class="underline">{m.chromePublicFooterCGU()}</a></li>
-      <li><a href={localizedHref('/mentions-legales')} class="underline">{m.chromeLegalLinksMentionsLegales()}</a></li>
-      <li><a href={localizedHref('/politique-confidentialite')} class="underline">{m.chromeLegalLinksPolitiqueConfidentialite()}</a></li>
-      <li><a href={localizedHref('/cookies')} class="underline">{m.chromeLegalLinksCookies()}</a></li>
-    </ul>
-  </section>
+        <li>
+          <a href={localizedHref('/politique-confidentialite')} class="underline">
+            {m.chromeLegalLinksPolitiqueConfidentialite()}
+          </a>
+        </li>
+        <li>
+          <a href={localizedHref('/cookies')} class="underline">{m.chromeLegalLinksCookies()}</a>
+        </li>
+      </ul>
+    </section>
+  </div>
 </div>
 
 {#if canReport}

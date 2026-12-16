@@ -6,6 +6,7 @@
   import * as m from '#lib/paraglide/messages.js';
 
   let { reminders }: { reminders: Reminder[] } = $props();
+  const headingId = $props.id();
 
   const lead = $derived(reminders[0] ?? null);
   // Everything after the first used to be discarded outright: the loader returns
@@ -35,13 +36,13 @@
     skipped by heading navigation while being the tallest thing on the screen.
   -->
   <aside
-    aria-labelledby="reminder-lead-title"
+    aria-labelledby={headingId}
     class="mb-3 rounded-tile bg-tile-butter px-3 py-3 text-tile-butter-foreground shadow-soft"
   >
     <div class="flex items-start gap-3">
       <LeadIcon size={16} class="mt-0.5 shrink-0" aria-hidden="true" />
       <div class="min-w-0 flex-1">
-        <h2 id="reminder-lead-title" class="break-words text-sm font-bold leading-tight">
+        <h2 id={headingId} class="break-words text-sm font-bold leading-tight">
           {lead.title}
         </h2>
         <!-- break-words: guidance copy contains long unbreakable French words

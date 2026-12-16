@@ -16,7 +16,7 @@
   let { items, childId }: { items: Item[]; childId?: string } = $props();
 </script>
 
-<div class="grid grid-cols-2 gap-3">
+<div class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
   {#each items as item (item.id)}
     <FoodCard
       name={item.name}

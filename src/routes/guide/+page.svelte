@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeading from '#lib/components/jardin/PageHeading.svelte';
   import Button from '#lib/components/ui/Button.svelte';
   import Callout from '#lib/components/ui/Callout.svelte';
   import Card from '#lib/components/ui/Card.svelte';
@@ -75,16 +76,15 @@
   {/if}
 
   <section lang="fr" class="space-y-8">
-  <header class="space-y-2">
-    <h1 class="text-2xl font-semibold leading-tight md:text-3xl">
-      Diversifier en confiance, sources à l'appui
-    </h1>
-    <p class="max-w-2xl text-sm text-muted-foreground">
+  <PageHeading scene="explore">
+      <h1 class="min-w-0 text-2xl font-bold leading-tight md:text-3xl">Diversifier en confiance, sources à l'appui</h1>
+    </PageHeading>
+    <p class="text-sm leading-relaxed text-ink-soft">
       L'essentiel sur la diversification alimentaire de 4 mois à 3 ans : démarrer, allergènes,
       textures, aliments à éviter, conduite à tenir en cas de réaction. Toutes les recommandations
       renvoient à leurs sources officielles.
     </p>
-  </header>
+
 
   <nav aria-label="Sommaire du guide" class="rounded-lg border bg-surface p-3">
     <ul class="flex flex-wrap gap-2 text-xs">

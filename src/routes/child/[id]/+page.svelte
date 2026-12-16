@@ -1,5 +1,7 @@
 <script lang="ts">
+  import DayBanner from '#lib/components/jardin/DayBanner.svelte';
   import AujourdhuiBento from '#lib/components/bento/AujourdhuiBento.svelte';
+  import ReminderStrip from '#lib/components/bento/ReminderStrip.svelte';
   import CoparentActivity from '#lib/components/bento/CoparentActivity.svelte';
   import PageTitle from '#lib/components/PageTitle.svelte';
   import WelcomeDialog from '#lib/components/WelcomeDialog.svelte';
@@ -7,11 +9,7 @@
   import SectionHeader from '#lib/components/ui/SectionHeader.svelte';
   import { page } from '$app/state';
   import { toast } from 'svelte-sonner';
-  import {
-    celebrate,
-    clearMilestoneQuery,
-    pickMilestoneFromQuery
-  } from '#lib/utils/milestones.js';
+  import { celebrate, clearMilestoneQuery, pickMilestoneFromQuery } from '#lib/utils/milestones.js';
   import { TRACKED_CATEGORY_COUNT } from '#lib/utils/categories.js';
   import { localizedHref } from '#lib/utils/localized-href.js';
   import * as m from '#lib/paraglide/messages.js';
@@ -19,6 +17,10 @@
   import type { ActionData, PageData } from './$types';
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
+  const isObservation = (reminder: PageData['reminders'][number]) =>
+    reminder.key.startsWith('observation-window:');
+  const observationReminders = $derived(data.reminders.filter(isObservation));
+  const routine = $derived(data.reminders.filter((r) => !isObservation(r)));
 
   // Initial state only : once the user closes the dialog (or any other form
   // action runs and re-fires `data`), we must NOT re-open the welcome modal.
@@ -41,6 +43,9 @@
 <PageTitle
   title={m.chromeChildPageTitle({ page: m.chromeTabsAujourdhui(), name: data.child.name })}
 />
+
+<ReminderStrip reminders={observationReminders} />
+<DayBanner child={data.child} now={data.now} />
 
 {#if form?.errorKey}
   <!-- ?/dismissReminder can fail(400) on a malformed key. Before this the
@@ -71,11 +76,12 @@
 
 <AujourdhuiBento
   childId={String(data.child.id)}
+  now={data.now}
   recent={data.recent}
   stats={data.stats}
   streak={data.streak.current}
   streakRecord={data.streak.record}
-  reminders={data.reminders ?? []}
+  reminders={routine}
   allergens={data.bentoAllergens ?? []}
 />
 

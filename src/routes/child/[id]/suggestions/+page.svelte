@@ -7,13 +7,14 @@
   import SuggestionsCategorySection from '#lib/components/suggestions/SuggestionsCategorySection.svelte';
   import { CATEGORIES, getCategoryLabel } from '#lib/utils/categories.js';
   import { Sparkles, Lightbulb } from '@lucide/svelte';
+  import { localizedHref } from '#lib/utils/localized-href.js';
   import * as m from '#lib/paraglide/messages.js';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
 
   function logHref(foodId: number): string {
-    return `/child/${data.child.id}/log?foodId=${foodId}`;
+    return localizedHref(`/child/${data.child.id}/log?foodId=${foodId}`);
   }
 
   function groupByCategory(items: typeof data.others) {
@@ -35,7 +36,7 @@
 
 <PageTitle title={m.chromeChildPageTitle({ page: m.suggestionsTitle(), name: data.child.name })} />
 
-<div class="mx-auto w-full px-4 max-w-2xl space-y-6 py-6">
+<div class="mx-auto w-full max-w-2xl space-y-6">
   <BackHeader
     title={m.suggestionsTitle()}
     subtitle={data.ageMonths < 4

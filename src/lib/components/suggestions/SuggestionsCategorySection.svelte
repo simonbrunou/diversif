@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FoodPicture from '#lib/components/jardin/FoodPicture.svelte';
   import Card from '#lib/components/ui/Card.svelte';
   import { getCategoryClasses, getCategoryIcon } from '#lib/utils/categories.js';
   import { getAllergenLabel } from '#lib/utils/allergens.js';
@@ -31,7 +32,7 @@
 <section>
   <h2
     class={cn(
-      'mb-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider',
+      'mb-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-sans text-sm font-semibold',
       cls.tint,
       cls.text
     )}
@@ -51,13 +52,16 @@
             })
           : m.suggestionsLogFoodAria({ food: f.name, months: f.suggestedAgeMonths })}
       >
-        <Card class="p-3 transition-colors hover:bg-accent">
-          <div class="font-medium">{f.name}</div>
-          <div class="text-xs text-muted-foreground">
-            {m.suggestionsFromMonths({ months: f.suggestedAgeMonths })}
-            {#if f.allergenType}
-              · {getAllergenLabel(f.allergenType)}
-            {/if}
+        <Card class="flex items-center gap-3 p-3 transition-colors hover:bg-accent">
+          <FoodPicture name={f.name} category={categoryId} />
+          <div class="min-w-0">
+            <div class="font-medium">{f.name}</div>
+            <div class="text-xs text-muted-foreground">
+              {m.suggestionsFromMonths({ months: f.suggestedAgeMonths })}
+              {#if f.allergenType}
+                · {getAllergenLabel(f.allergenType)}
+              {/if}
+            </div>
           </div>
         </Card>
       </a>

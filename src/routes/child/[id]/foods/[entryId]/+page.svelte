@@ -33,7 +33,7 @@
       <ChevronLeft size={16} aria-hidden="true" />
       {m.reactionBackToCarnet()}
     </a>
-    <h1 class="font-display text-2xl italic leading-tight">
+    <h1 class="font-display text-2xl font-bold tracking-tight leading-tight">
       {m.reactionTitle({ food: data.food })}
     </h1>
     <p class="mb-3 text-xs text-ink-soft">

@@ -1,7 +1,6 @@
 import { REACTION_RANK } from '#lib/utils/reaction-values.js';
 import type { ReactionId } from '#lib/utils/reactions.js';
 
-// fallow-ignore-next-line unused-type -- RecentFeed.svelte types a {#snippet} parameter with it, markup fallow 3.57 does not read
 export type MealGroup<T> = {
   mealId: string | null;
   members: T[];

@@ -13,11 +13,11 @@
   export type Size = 'default' | 'sm' | 'lg' | 'icon' | 'pill';
 
   const VARIANTS: Record<Variant, string> = {
-    default: 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-card',
+    default: 'bg-primary text-primary-foreground hover:bg-primary/90',
     secondary: 'bg-surface-2 text-foreground hover:bg-surface-2/80',
     outline: 'border border-input bg-surface hover:bg-surface-2 text-foreground',
     ghost: 'hover:bg-surface-2 text-foreground',
-    destructive: 'bg-severe text-severe-foreground hover:bg-severe/90 shadow-card',
+    destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
     'tile-peach': 'bg-tile-peach text-tile-peach-foreground hover:bg-tile-peach/90',
     'tile-mint': 'bg-tile-mint text-tile-mint-foreground hover:bg-tile-mint/90',
     'tile-butter': 'bg-tile-butter text-tile-butter-foreground hover:bg-tile-butter/90',
@@ -26,11 +26,11 @@
   };
 
   const SIZES: Record<Size, string> = {
-    default: 'h-10 px-4 py-2 text-sm',
-    sm: 'h-9 px-3 text-sm',
-    lg: 'h-12 px-6 text-base',
+    default: 'min-h-11 px-4 py-2 text-sm',
+    sm: 'min-h-10 px-3 text-sm',
+    lg: 'min-h-12 px-6 text-base',
     icon: 'h-10 w-10 tap-target',
-    pill: 'h-11 px-5 text-sm font-bold rounded-full'
+    pill: 'min-h-11 px-5 text-sm font-bold rounded-full'
   };
 </script>
 
@@ -66,7 +66,7 @@
   }: Props = $props();
 
   const base =
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors duration-base ease-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
+    'inline-flex items-center justify-center gap-2 max-w-full rounded-full text-center font-semibold transition-colors duration-base ease-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
   const iconSize = $derived(size === 'lg' ? 18 : 16);
 </script>
 

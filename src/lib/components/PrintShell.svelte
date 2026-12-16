@@ -32,7 +32,7 @@
   // fallow-ignore-next-line css-token-drift -- the 12px print body size that DESIGN.md sets for print; text-xs would also change the line height
   class="print-shell mx-auto w-full px-4 max-w-4xl space-y-6 py-6 print:max-w-none print:py-0 print:text-[12px] print:text-black"
 >
-  <div class="flex items-center justify-between print:hidden">
+  <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
     <span>
       {#if toolbarStart}{@render toolbarStart()}{/if}
     </span>
@@ -61,10 +61,7 @@
       color: inherit !important;
       text-decoration: none !important;
     }
-    /* Hide app chrome (top bar, sidebar, bottom nav, FAB, desktop log button)
-       wired by AppShellBento / SharedTopBar / BackHeader via the
-       `[data-no-print]` attribute. Without this every printed page would
-       include the entire bento shell. */
+    /* Keep screen controls out of the printed document. */
     :global([data-no-print]) {
       display: none !important;
     }
@@ -82,8 +79,7 @@
        through these same-named runtime vars, which `.dark` on <html>
        overrides site-wide. Paper has no dark mode, so pin them back to the
        :root light values for the printed subtree — otherwise a dark-mode
-       user prints dark cards / low-contrast text onto white paper. Mirrors
-       the light block of :root in app.css. */
+       user prints dark cards / low-contrast text onto white paper. Print keeps its own neutral palette. */
     :global(.print-shell) {
       --canvas: 39 67% 97%;
       --background: var(--canvas);
@@ -131,8 +127,8 @@
       --severe: 14 100% 71%;
       --severe-foreground: 14 88% 22%;
       --severe-text: 14 88% 22%;
-      --destructive: var(--severe);
-      --destructive-foreground: var(--severe-foreground);
+      --destructive: 344 43% 35%;
+      --destructive-foreground: 0 0% 100%;
       --reaction-ras: var(--tile-mint);
       --reaction-ras-foreground: var(--tile-mint-foreground);
       --reaction-inconfort: var(--tile-butter);

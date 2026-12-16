@@ -11,7 +11,7 @@
 
 <PageTitle title={m.chromeChildPageTitle({ page: m.menuTitle(), name: data.child.name })} />
 
-<div class="mx-auto w-full max-w-2xl space-y-4 px-4 py-6">
+<div class="mx-auto w-full max-w-2xl space-y-4">
   <BackHeader
     title={m.menuTitle()}
     subtitle={m.menuSubtitle({ name: data.child.name })}

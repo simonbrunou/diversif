@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import * as m from '#lib/paraglide/messages.js';
-  import { ChevronDown, Sprout } from '@lucide/svelte';
+  import { ChevronDown } from '@lucide/svelte';
   import { ageInMonths } from '#lib/utils/age.js';
 
   type Child = {
@@ -9,12 +10,11 @@
     birthMonth: string;
   };
 
-  let {
-    child,
-    onSwitch
-  }: { child: Child; onSwitch: () => void } = $props();
+  let { child, onSwitch }: { child: Child; onSwitch: () => void } = $props();
 
-  const ageMonths = $derived(ageInMonths(child.birthMonth));
+  const ageMonths = $derived(
+    typeof page.data.ageMonths === 'number' ? page.data.ageMonths : ageInMonths(child.birthMonth)
+  );
   const ageLabel = $derived(
     ageMonths === 1 ? m.childAgeMonthsOne() : m.childAgeMonthsOther({ months: ageMonths })
   );
@@ -22,27 +22,36 @@
 
 <button
   type="button"
+  class="child flex min-h-11 min-w-0 tabular-nums items-center gap-2 text-left text-xs font-semibold md:text-sm"
   onclick={onSwitch}
-  style="view-transition-name: child-header-pill"
-  class="mx-auto mb-3 flex w-full max-w-md items-center gap-3 rounded-tile border border-border/60 bg-canvas px-3 py-2 text-left transition-colors duration-base ease-soft hover:bg-surface-2"
+  aria-haspopup="dialog"
 >
-  <!--
-    The avatar is identical for every child, so it carries no identity —
-    decoration, hence aria-hidden. A drawn lucide glyph rather than an
-    emoji: an emoji renders as a different picture on every OS.
-  -->
   <span
-    class="bg-avatar-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-primary-strong"
+    class="initial bg-surface-2 flex size-8 shrink-0 items-center justify-center rounded-full font-display text-xl"
     aria-hidden="true"
   >
-    <Sprout size={18} />
+    {Array.from(child.name)[0]}
   </span>
-  <span class="flex flex-col">
-    <span class="text-sm font-bold leading-tight">{child.name}</span>
-    <span class="text-xs text-ink-soft">{ageLabel}</span>
-  </span>
-  <span class="ml-auto flex items-center gap-1 text-xs text-primary-strong">
-    {m.chromeHeaderChangeChild()}
-    <ChevronDown size={14} aria-hidden="true" />
-  </span>
+  <span aria-hidden="true" class="min-w-0">{child.name}, {ageLabel}</span>
+  <span class="sr-only">{m.chromeHeaderChangeChild({ name: child.name, age: ageLabel })}</span>
+  <ChevronDown size={16} class="shrink-0" aria-hidden="true" />
 </button>
+
+<style>
+  .child {
+    max-width: 52%;
+  }
+  @media (max-width: 22rem) {
+    .child {
+      max-width: 100%;
+    }
+    .initial {
+      display: none;
+    }
+  }
+  @media (min-width: 48rem) {
+    .child {
+      max-width: 22%;
+    }
+  }
+</style>

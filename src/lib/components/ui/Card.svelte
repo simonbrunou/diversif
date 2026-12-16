@@ -10,7 +10,7 @@
   export type Padding = 'sm' | 'md' | 'lg';
 
   const VARIANTS: Record<Variant, string> = {
-    default: 'bg-card text-card-foreground border-border shadow-card',
+    default: 'bg-card text-card-foreground border-border',
     surface: 'bg-surface text-foreground border-transparent shadow-soft',
     'tile-peach': 'bg-tile-peach text-tile-peach-foreground border-transparent shadow-soft',
     'tile-mint': 'bg-tile-mint text-tile-mint-foreground border-transparent shadow-soft',

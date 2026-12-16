@@ -155,7 +155,7 @@
         </div>
       {/if}
       {#if title}
-        <DialogPrimitive.Title class="pr-8 font-display text-xl italic leading-tight">
+        <DialogPrimitive.Title class="pr-8 font-display text-xl font-bold tracking-tight leading-tight">
           {title}
         </DialogPrimitive.Title>
       {:else}

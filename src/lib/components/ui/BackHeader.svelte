@@ -40,23 +40,23 @@
 
 <header
   data-no-print
-  class="-mx-3 mb-4 flex items-center gap-3 border-b border-border bg-background/85 px-3 py-2 backdrop-blur"
+  class="mb-5 flex items-center gap-3"
 >
   <button
     type="button"
     onclick={back}
     aria-label={m.chromeBack()}
-    class="tap-target inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-surface-2 hover:text-foreground active:scale-95"
+    class="tap-target inline-flex h-11 w-11 bg-surface-2 shrink-0 items-center justify-center rounded-full text-ink transition-colors hover:bg-border hover:text-foreground active:scale-95"
   >
     <ArrowLeft size={20} aria-hidden="true" />
   </button>
   {#if title || subtitle}
     <div class="min-w-0 flex-1">
       {#if title}
-        <h1 class="font-display text-xl italic leading-tight">{title}</h1>
+        <h1 class="font-display text-2xl md:text-3xl font-bold tracking-tight leading-tight">{title}</h1>
       {/if}
       {#if subtitle}
-        <p class="truncate text-sm text-muted-foreground">{subtitle}</p>
+        <p class="text-sm text-muted-foreground">{subtitle}</p>
       {/if}
     </div>
   {/if}
