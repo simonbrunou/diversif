@@ -1,4 +1,5 @@
 <script lang="ts">
+  import JardinShell from '#lib/components/jardin/JardinShell.svelte';
   import AujourdhuiBento from '#lib/components/bento/AujourdhuiBento.svelte';
   import CoparentActivity from '#lib/components/bento/CoparentActivity.svelte';
   import PageTitle from '#lib/components/PageTitle.svelte';
@@ -7,11 +8,7 @@
   import SectionHeader from '#lib/components/ui/SectionHeader.svelte';
   import { page } from '$app/state';
   import { toast } from 'svelte-sonner';
-  import {
-    celebrate,
-    clearMilestoneQuery,
-    pickMilestoneFromQuery
-  } from '#lib/utils/milestones.js';
+  import { celebrate, clearMilestoneQuery, pickMilestoneFromQuery } from '#lib/utils/milestones.js';
   import { TRACKED_CATEGORY_COUNT } from '#lib/utils/categories.js';
   import { localizedHref } from '#lib/utils/localized-href.js';
   import * as m from '#lib/paraglide/messages.js';
@@ -42,48 +39,51 @@
   title={m.chromeChildPageTitle({ page: m.chromeTabsAujourdhui(), name: data.child.name })}
 />
 
-{#if form?.errorKey}
-  <!-- ?/dismissReminder can fail(400) on a malformed key. Before this the
+<JardinShell child={data.child} kids={data.children} ageMonths={data.ageMonths} now={data.now}>
+  {#if form?.errorKey}
+    <!-- ?/dismissReminder can fail(400) on a malformed key. Before this the
        page destructured only `data`, so the reminder simply stayed put with
        no explanation. -->
-  <div class="mx-auto w-full max-w-2xl px-3 pt-3" role="alert">
-    <TipCard tone="warn" title={m.errorsLogInvalidRequest()} />
-  </div>
-{/if}
+    <div class="mx-auto w-full max-w-2xl px-3 pt-3" role="alert">
+      <TipCard tone="warn" title={m.errorsLogInvalidRequest()} />
+    </div>
+  {/if}
 
-{#if data.ageMonths < 4 && data.stats.foodsIntroduced === 0}
-  <div class="mx-auto w-full max-w-2xl px-3 pt-3">
-    <TipCard
-      tone="info"
-      icon={Baby}
-      title={m.preDiversificationTitle()}
-      body={m.preDiversificationBody()}
-    >
-      <a
-        href={localizedHref('/guide')}
-        class="inline-flex items-center font-medium underline underline-offset-2"
+  {#if data.ageMonths < 4 && data.stats.foodsIntroduced === 0}
+    <div class="mx-auto w-full max-w-2xl px-3 pt-3">
+      <TipCard
+        tone="info"
+        icon={Baby}
+        title={m.preDiversificationTitle()}
+        body={m.preDiversificationBody()}
       >
-        {m.preDiversificationCta()} →
-      </a>
-    </TipCard>
-  </div>
-{/if}
+        <a
+          href={localizedHref('/guide')}
+          class="inline-flex items-center font-medium underline underline-offset-2"
+        >
+          {m.preDiversificationCta()} →
+        </a>
+      </TipCard>
+    </div>
+  {/if}
 
-<AujourdhuiBento
-  childId={String(data.child.id)}
-  recent={data.recent}
-  stats={data.stats}
-  streak={data.streak.current}
-  streakRecord={data.streak.record}
-  reminders={data.reminders ?? []}
-  allergens={data.bentoAllergens ?? []}
-/>
+  <AujourdhuiBento
+    childId={String(data.child.id)}
+    now={data.now}
+    recent={data.recent}
+    stats={data.stats}
+    streak={data.streak.current}
+    streakRecord={data.streak.record}
+    reminders={data.reminders ?? []}
+    allergens={data.bentoAllergens ?? []}
+  />
 
-{#if data.coparentActivity.length > 0}
-  <section class="mx-auto w-full max-w-2xl px-3">
-    <SectionHeader>{m.dashboardCoparentActivityTitle()}</SectionHeader>
-    <CoparentActivity activity={data.coparentActivity} />
-  </section>
-{/if}
+  {#if data.coparentActivity.length > 0}
+    <section class="mx-auto w-full max-w-2xl px-3">
+      <SectionHeader>{m.dashboardCoparentActivityTitle()}</SectionHeader>
+      <CoparentActivity activity={data.coparentActivity} />
+    </section>
+  {/if}
+</JardinShell>
 
 <WelcomeDialog bind:open={welcomeOpen} childId={data.child.id} formAction="?/dismissReminder" />

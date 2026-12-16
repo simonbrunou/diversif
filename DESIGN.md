@@ -143,7 +143,7 @@ components:
 
 **Creative North Star: "The Honest Bento Tray"**
 
-Every screen is a tray of small coloured compartments. The compartments are warm, pastel and inviting; the data inside them is honest. That second half is not decoration — it is the load-bearing constraint. A tracker for a medical-adjacent task reflexively gets one of two treatments: the hospital portal (navy, teal, Helvetica, "please confirm your appointment") or the SaaS dashboard (warm grey, indigo accent, identical card grid). Both are refused here. This is a baby-care register, used by a parent at 11pm with one hand free.
+Most screens use a tray of small coloured compartments. Aujourd’hui uses the Jardin layout below. The compartments are warm, pastel and inviting; the data inside them is honest. That second half is not decoration — it is the load-bearing constraint. A tracker for a medical-adjacent task reflexively gets one of two treatments: the hospital portal (navy, teal, Helvetica, "please confirm your appointment") or the SaaS dashboard (warm grey, indigo accent, identical card grid). Both are refused here. This is a baby-care register, used by a parent at 11pm with one hand free.
 
 Warmth is how reassurance is delivered, so warmth applies uniformly — to a new food, a milestone, a reaction, and the account-deletion form alike. What warmth must never do is soften a fact. A `réaction` is a soft peach, not an alarm red; but it is also visibly _not_ the same peach as a routine "re-offer this" nudge, because a parent must be able to tell in one glance which of the two they are looking at. Cheerful surfaces, unflinching numbers: when the two conflict, the number wins and the surface stays warm around it.
 
@@ -158,6 +158,14 @@ Density is low and deliberate. Compartments are generously padded, separated by 
 - Tabular figures on every live number
 - One elevation channel per surface: tonal fill _or_ hairline, never both
 - Mobile-first and one-handed; the desktop layout is a genuine re-composition, not a stretch
+
+### Jardin on Aujourd’hui
+
+The signed-in child dashboard uses a journal. The date above the heading gives the Paris day for the meal times below. The garden scene and apple mark are decorative. The child switcher shows the name and age. The mobile bar keeps the log button in the centre. At `md`, navigation moves into the header, the log action moves into the illustration and the summary sits beside the journal. The dashboard caps its width at 1080px.
+
+On this page, upright Fraunces sets the wordmark, child initial, page title and section headings. Inter sets the facts. The summary uses compact rows with bold tabular numbers at body size. The food illustrations identify familiar foods, with a category icon for other foods.
+
+`JardinShell` defines the local light and dark colours. Garden ink sits on paper, pale green panels and the sky. The log button uses paper on garden green. Reminders, reaction labels and the allergen snapshot keep their shared colour pairs. These choices apply to Aujourd’hui only. The other screens follow the defaults below.
 
 ## Colors
 

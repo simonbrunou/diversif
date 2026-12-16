@@ -21,6 +21,7 @@ export const load = (async ({ params, locals, parent }) => {
   const history = loadChildHistory(db, childId, now);
 
   return {
+    now,
     recent: history.recent,
     stats: {
       foodsIntroduced: history.foodsIntroduced,

@@ -271,7 +271,9 @@
 <a href="#main" class="skip-link">{m.chromeSkipToContent()}</a>
 
 <div class="safe-top flex min-h-dvh flex-col">
-  {#if isChildRoute || isAccountRoute}
+  {#if page.route.id === '/child/[id]' && !page.error}
+    {@render children()}
+  {:else if isChildRoute || isAccountRoute}
     <AppShellBento
       kids={bentoKids}
       currentChildId={data.currentChildId ?? undefined}

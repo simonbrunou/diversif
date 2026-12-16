@@ -97,6 +97,10 @@ The app is deliberately small. We don't ship dashboards, gamification mechanics,
 
 ## Brand & visual identity
 
+### Aujourd’hui
+
+The child dashboard uses Jardin, the illustrated journal in `DESIGN.md`. It puts recent meals and the person who logged them together. A 48 h observation reminder takes precedence over the journal. The rest of the app keeps the visual register below.
+
 ### Visual register: "joyful bento"
 
 A celebratory pastel palette (peach / butter / mint / sky / lilac) over a warm cream canvas. **Sage** (`#6b8e6b`) is the brand primary — carried over from the previous brand so existing users recognise it. The design avoids the two reflexive answers a tracker-of-a-medical-thing usually gets:

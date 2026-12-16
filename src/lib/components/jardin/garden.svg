@@ -1,0 +1,89 @@
+<svg viewBox="-560 0 1120 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="bloom">
+      <ellipse rx="4" ry="7" cy="-6" fill="#fffdf3" transform="rotate(0)" />
+      <ellipse rx="4" ry="7" cy="-6" fill="#fffdf3" transform="rotate(72)" />
+      <ellipse rx="4" ry="7" cy="-6" fill="#fffdf3" transform="rotate(144)" />
+      <ellipse rx="4" ry="7" cy="-6" fill="#fffdf3" transform="rotate(216)" />
+      <ellipse rx="4" ry="7" cy="-6" fill="#fffdf3" transform="rotate(288)" />
+      <circle r="4" fill="#ffb02c" />
+    </g>
+    <g id="tuft" stroke="#408861" stroke-linecap="round" stroke-width="3">
+      <path d="M0 0l-4 -5M5 -1l2 -7M10 0l5 -3" />
+    </g>
+    <g id="cloud" fill="#fffef6">
+      <path d="M4 28C-5 24 2 12 16 15C18 -4 47 -7 53 12C62 3 76 8 77 19C95 18 98 29 89 29Z" />
+    </g>
+  </defs>
+  <use href="#cloud" transform="translate(52 62) scale(.8)" />
+  <use href="#cloud" transform="translate(328 45) scale(.64)" />
+  <use href="#cloud" transform="translate(485 103) scale(1.1)" />
+  <g transform="translate(480 62) rotate(9)">
+    <path d="M0 -40L1 -49" transform="rotate(0)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(27.69)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(55.38)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(83.08)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(110.77)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(138.46)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(166.15)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(193.85)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(221.54)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(249.23)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(276.92)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(304.62)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <path d="M0 -40L1 -49" transform="rotate(332.31)" stroke="#f8ac2a" stroke-width="6" stroke-linecap="round" />
+    <circle r="32" fill="#ffcb44" />
+    <path d="M-19 0q4 -7 8 0M6 0q4 -7 8 0M-8 7q6 8 12 -1" stroke="#53351d" stroke-linecap="round" stroke-width="2.7" />
+    <path d="M-23 6h5M15 5h5" stroke="#f79044" stroke-width="6" stroke-linecap="round" />
+  </g>
+  <path d="M-700 290V250Q-490 202 -328 246T42 235Q235 172 402 210T670 200V290" fill="#b9d985" />
+  <path d="M20 287Q90 204 253 225C392 240 455 138 601 170V287" fill="#86bf82" />
+  <path d="M-640 290Q-380 239 -89 272Q103 218 185 236C322 265 441 179 583 223V290" fill="#66a872" />
+  <path d="M-160 290Q79 228 213 251T575 236V290" fill="#96c977" />
+  <g fill="#4a895a">
+    <path d="M80 256Q23 255 20 223Q59 221 80 256Q52 199 81 186Q101 205 80 256Q100 206 130 225Q118 254 80 256" />
+    <path d="M496 243Q433 200 448 183Q471 173 496 243Q474 162 500 151Q528 154 496 243Q527 170 557 187Q569 211 496 243" />
+  </g>
+  <path d="M148 60q8 -3 13 5q2 -10 12 -12M128 46q6 -1 9 4q2 -7 8 -8" stroke="#497b85" stroke-linecap="round" stroke-width="3" />
+  <g stroke="#343628" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="225" cy="248" rx="76" ry="8" fill="#347953" stroke="none" opacity=".5" />
+    <path d="M192 202Q204 217 201 238L189 239M239 202Q237 231 255 239L264 232" stroke-width="7" />
+    <path d="M219 88Q223 59 210 42" stroke="#6b422d" stroke-width="9" />
+    <path d="M219 67Q231 24 279 30Q267 73 219 67" stroke="none" fill="#24865a" />
+    <path d="M221 66Q243 46 259 42" stroke="#1b6041" stroke-width="3" />
+    <path d="M170 165Q134 158 133 127M129 130l-6 -4M135 130l5 -5M277 160Q302 183 316 163" />
+    <path d="M220 70C175 68 184 107 159 137C111 197 167 224 220 222C282 221 326 189 276 133C257 112 262 73 220 70" fill="#d2df4c" stroke="none" />
+    <path d="M182 116Q195 86 205 87" stroke="#eef295" stroke-width="8" />
+    <path d="M190 144v6M236 140v6" stroke-width="7" />
+    <path d="M205 155q10 16 21 -1" stroke-width="4" />
+    <path d="M176 161l8 -1M244 155l9 -2" stroke="#ff976b" stroke-width="12" />
+    <path d="M187 192l1 2M200 201l1 2M215 188l1 2M235 199l1 2M255 182l1 2" stroke="#aabb34" stroke-width="4" />
+    <ellipse cx="359" cy="247" rx="46" ry="6" stroke="none" fill="#347953" opacity=".55" />
+    <path d="M337 202L325 235L314 233M352 205Q354 233 377 235L384 228" stroke-width="7" />
+    <path d="M356 156Q321 185 311 156M403 160Q445 161 449 132M450 137l8 -3M449 137l-6 -6" />
+    <g transform="rotate(19 367 152)">
+      <path d="M367 111C289 61 333 28 359 77C336 1 404 4 378 78C414 22 447 62 367 111" fill="#217a4f" stroke="none" />
+      <path d="M368 99l-5 -43M366 99l26 -32M364 98l-23 -21" stroke="#51a565" stroke-width="4" />
+      <path d="M313 123Q307 91 364 87Q419 82 418 115C416 155 381 221 365 222C347 223 318 155 313 123" stroke="none" fill="#ff8834" />
+      <path d="M317 127l16 1M391 161l13 -2M347 189l12 1M365 102l20 -4" stroke="#e65927" stroke-width="5" />
+      <path d="M347 130v5M381 130v5" stroke-width="6" />
+      <path d="M357 141q7 10 14 0" stroke-width="3.5" />
+      <path d="M335 142h5M389 141h5" stroke="#ffb27e" stroke-width="10" />
+    </g>
+  </g>
+  <use href="#bloom" transform="translate(31 244) scale(0.71)" />
+  <use href="#bloom" transform="translate(100 231) scale(1)" />
+  <use href="#bloom" transform="translate(118 260) scale(0.55)" />
+  <use href="#bloom" transform="translate(273 258) scale(0.58)" />
+  <use href="#bloom" transform="translate(439 221) scale(1)" />
+  <use href="#bloom" transform="translate(475 248) scale(0.7)" />
+  <use href="#bloom" transform="translate(538 219) scale(0.58)" />
+  <use href="#bloom" transform="translate(-45 268) scale(0.6)" />
+  <use href="#tuft" transform="translate(0 260)" />
+  <use href="#tuft" transform="translate(140 248)" />
+  <use href="#tuft" transform="translate(224 270)" />
+  <use href="#tuft" transform="translate(404 257)" />
+  <use href="#tuft" transform="translate(512 257)" />
+  <use href="#tuft" transform="translate(462 208)" />
+  <use href="#tuft" transform="translate(-125 254)" />
+</svg>
