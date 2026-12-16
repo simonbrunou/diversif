@@ -180,46 +180,29 @@
 @layer base {
   :root {
     /* canvas + surfaces */
-    --canvas: 39 67% 97%; /* #fdfaf3 */
-    --background: var(--canvas); /* alias for legacy bg-background usage */
-    --foreground: 0 0% 10%;
-    --surface: 0 0% 100%; /* white cards */
-    --surface-2: 39 50% 91%; /* warm-50 : segmented tracks, raised tiles */
+    --canvas: 45 100% 98.4%;
+    --background: var(--canvas);
+    --foreground: 164.3 50% 16.5%;
+    --surface: 0 0% 100%;
+    --surface-2: 88 40.5% 92.7%;
+    --garden-sky: 198.9 82.6% 91%;
+    --garden-line: color-mix(in srgb, hsl(var(--foreground)) 14%, transparent);
 
     --card: var(--surface);
     --card-foreground: var(--foreground);
     --popover: var(--surface);
     --popover-foreground: var(--foreground);
-
     --ink: var(--foreground);
-    --ink-soft: 0 0% 32%;
+    --ink-soft: 160.9 11.8% 36.5%;
     --muted: var(--surface-2);
     --muted-foreground: var(--ink-soft);
 
-    --border: 39 36% 88%; /* warm-200 */
-    --input: var(--border);
-    --ring: 120 14% 49%; /* sage */
-
-    /* primary brand */
-    --primary: 120 14% 49%; /* sage #6b8e6b */
-    /* Near-black ink, not white: white-on-sage measures 3.66:1 light and
-       2.62:1 dark, both failing WCAG AA 4.5:1. Ink on sage measures 4.73:1
-       light and 6.63:1 dark, computed from these two tokens the way a
-       browser does — HSL rounded to 8-bit sRGB, not kept as floats (floats
-       give 4.78, and scripts/lint-contrast.ts uses the rounded path). Light mode has
-       only 0.23 above the floor, so this pairing has no room to absorb a
-       darker tint or a lighter ink — anything that needs comfortable headroom
-       on a sage fill should use a tile variant instead (mint is 7.32:1). */
-    --primary-foreground: 0 0% 10%;
-    /* Darker sage for use as text color on light backgrounds. --primary at 49%
-       lightness fails 4.5:1 on white (3.89) and on bg-tile-peach (2.82). 32%
-       lightness gives 7.5:1 on white and 6.0:1 on peach. Consumed by
-       `text-primary-strong`, and by the three places that need sage at legible
-       strength against a surface the system does not control: `accent-color`
-       on native checkboxes, `::selection`, and the fallback `:focus-visible`
-       outline. `bg-primary` and the declared Tailwind focus rings keep using
-       --primary, so the brand mark and button fills are unchanged. */
-    --primary-strong: 120 18% 32%;
+    --border: 126 15.2% 87.1%;
+    --input: 147.3 16.4% 73.7%;
+    --primary: 160.7 54.9% 20%;
+    --primary-foreground: var(--canvas);
+    --primary-strong: var(--primary);
+    --ring: var(--primary);
 
     /* secondary / accent neutrals */
     --secondary: var(--surface-2);
@@ -266,8 +249,8 @@
 
     /* shadows (--ds-* : mapped to the shadow-* utilities via @theme inline) */
     --ds-shadow-sm: 0 1px 2px hsl(28 30% 20% / 0.06);
-    --ds-shadow-card: 0 6px 14px -2px hsl(28 30% 20% / 0.1), 0 2px 4px -1px hsl(28 30% 20% / 0.05);
-    --ds-shadow-soft: 0 8px 24px -8px hsl(28 50% 30% / 0.18);
+    --ds-shadow-card: 0 2px 10px hsl(156 45% 17% / 0.06);
+    --ds-shadow-soft: 0 3px 14px -5px hsl(156 45% 17% / 0.14);
     --ds-shadow-lifted: 0 18px 36px -10px hsl(28 50% 30% / 0.22);
     --ds-shadow-glow: 0 0 0 4px hsl(47 100% 84%), 0 8px 20px -4px hsl(40 90% 50% / 0.4);
 
@@ -291,31 +274,29 @@
   }
 
   .dark {
-    --canvas: 38 13% 8%; /* #15130f : warm near-black */
+    --canvas: 168 33.3% 11.8%;
     --background: var(--canvas);
-    --foreground: 39 67% 91%; /* warm cream text */
-    --surface: 38 12% 11%;
-    --surface-2: 38 13% 14%;
+    --foreground: 93.8 50% 93.7%;
+    --surface: 163.2 30.9% 15.9%;
+    --surface-2: 160.7 28.6% 19.2%;
+    --garden-sky: 198.1 42.4% 24.5%;
+    --garden-line: color-mix(in srgb, hsl(var(--foreground)) 14%, transparent);
 
     --card: var(--surface);
     --card-foreground: var(--foreground);
     --popover: var(--surface);
     --popover-foreground: var(--foreground);
-
     --ink: var(--foreground);
-    --ink-soft: 39 20% 65%;
+    --ink-soft: 152 13.5% 78.2%;
     --muted: var(--surface-2);
     --muted-foreground: var(--ink-soft);
 
-    --border: 38 10% 18%;
-    --input: var(--border);
-    --ring: 120 14% 60%;
-
-    --primary: 120 14% 60%; /* sage lifted slightly for dark */
-    --primary-foreground: 0 0% 10%;
-    /* Dark mode: sage at 60% already gives 7.3:1 against the warm-near-black
-       canvas, so --primary-strong matches --primary here. */
-    --primary-strong: 120 14% 60%;
+    --border: 159.4 24.5% 28%;
+    --input: 156.3 18.6% 40%;
+    --primary: 101.2 65.3% 80.8%;
+    --primary-foreground: var(--canvas);
+    --primary-strong: var(--primary);
+    --ring: var(--primary);
 
     --secondary: var(--surface-2);
     --secondary-foreground: var(--foreground);
@@ -407,13 +388,18 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    overflow-wrap: anywhere;
     font-feature-settings:
       'rlig' 1,
       'calt' 1,
       'ss01' 1;
   }
   h1,
-  h2,
+  h2:not(.text-sm, .text-xs, .text-2xs) {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
   h3 {
     letter-spacing: -0.015em;
   }
@@ -447,43 +433,15 @@
     text-align: left;
   }
 
-  /* ---- Browser surfaces ----
-     The parts of the interface the app never draws still ship with the
-     browser's defaults, and those belong to no design system: a cold blue
-     tick on native checkboxes inside a sage product, a blue text selection
-     over a warm cream canvas, and a near-black `outline: auto` focus ring on
-     every control that does not spell out a Tailwind ring. Theme them from
-     the palette so the chrome the app inherits still reads as the app. */
-
-  /* Native checkbox and radio ticks. --primary-strong, not --primary: the
-     browser paints a white glyph inside the accent colour, and sage at 49%
-     lightness leaves that glyph at 3.66:1. Deep sage puts it at 6.99:1. */
   html {
     accent-color: hsl(var(--primary-strong));
-    /* Scroll containers: the warm hairline instead of the platform grey. */
     scrollbar-color: hsl(var(--border)) transparent;
     scrollbar-width: thin;
   }
-
-  /* Selection is an interaction state, so it takes the brand voice like focus
-     does. Butter was the intuitive pick and measured 1.11:1 against the cream
-     canvas — a highlight you cannot see. Deep sage reads at 6.65:1 in light
-     and 6.95:1 in dark, and because both tokens flip per theme the pair needs
-     no dark override. */
   ::selection {
     background-color: hsl(var(--primary-strong));
     color: hsl(var(--canvas));
   }
-
-  /* Fallback focus ring for controls that do not declare their own
-     `focus-visible:ring-*`. Deep sage rather than --ring because an outline
-     sits directly against whatever surface is behind it, with no offset band
-     in between: a bare sage ring measures 2.65-2.80:1 against peach, mint,
-     sky, lilac and the reaction tint, under WCAG 1.4.11's 3:1 floor for
-     non-text contrast. --primary-strong measures 5.07-6.99:1 on every surface
-     in the system. Components that do set a Tailwind ring always pair it with
-     `focus-visible:outline-none`, so they keep the sage ring and its canvas
-     offset band and are untouched by this rule. */
   :focus-visible {
     outline: 2px solid hsl(var(--primary-strong));
     outline-offset: 2px;
@@ -516,18 +474,9 @@
   .skip-link {
     @apply absolute left-2 top-2 z-50 -translate-y-16 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-card transition-transform focus:translate-y-0;
   }
-  /* Child avatar tile. Single source of truth for the peach→butter gradient,
-     consumed by ChildHeaderPill and ChildSwitcherDrawer. The glyph on top is
-     deep sage rather than the tint's own foreground: it is a decorative,
-     aria-hidden mark inside a control, not text on a compartment, so The
-     Paired Foreground Rule does not reach it and it carries the brand voice
-     like the chevron beside it. */
-  .bg-avatar-tile {
-    background-image: linear-gradient(
-      to bottom right,
-      hsl(var(--tile-peach)),
-      hsl(var(--tile-butter))
-    );
+  .garden-wrap {
+    width: min(92%, 67.5rem);
+    margin-inline: auto;
   }
 
   @media (prefers-reduced-motion: no-preference) {

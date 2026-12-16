@@ -8,12 +8,12 @@
 
 <section class="mb-3">
   <SectionHeader>{m.profilRgpdTitle()}</SectionHeader>
-  <LinkRow href={localizedHref('/account/export')} variant="tile-peach" class="mb-2">
-    <Download size={18} class="text-tile-peach-foreground" aria-hidden="true" />
+  <LinkRow href={localizedHref('/account/export')} class="mb-2 border shadow-none">
+    <Download size={18} class="text-ink-soft" aria-hidden="true" />
     <span class="flex-1 text-sm font-bold">{m.profilRgpdExport()}</span>
   </LinkRow>
-  <LinkRow href={localizedHref('/account/delete')} variant="tile-butter">
-    <Trash size={18} class="text-tile-butter-foreground" aria-hidden="true" />
+  <LinkRow href={localizedHref('/account/delete')} class="border shadow-none">
+    <Trash size={18} class="text-ink-soft" aria-hidden="true" />
     <span class="flex-1 text-sm font-bold">{m.profilRgpdDelete()}</span>
   </LinkRow>
 </section>

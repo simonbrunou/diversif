@@ -69,7 +69,7 @@
 
 <style>
   section {
-    background: var(--garden-panel);
+    background: hsl(var(--surface-2));
   }
   a {
     display: grid;
@@ -92,13 +92,13 @@
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 50%;
-    background: var(--garden-paper);
+    background: hsl(var(--canvas));
   }
   strong {
     font-weight: 800;
   }
   small {
-    color: var(--garden-muted);
+    color: hsl(var(--ink-soft));
   }
   @media (max-width: 22rem) {
     a {

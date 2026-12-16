@@ -61,10 +61,7 @@
       color: inherit !important;
       text-decoration: none !important;
     }
-    /* Hide app chrome (top bar, sidebar, bottom nav, FAB, desktop log button)
-       wired by AppShellBento / SharedTopBar / BackHeader via the
-       `[data-no-print]` attribute. Without this every printed page would
-       include the entire bento shell. */
+    /* Keep screen controls out of the printed document. */
     :global([data-no-print]) {
       display: none !important;
     }
@@ -82,8 +79,7 @@
        through these same-named runtime vars, which `.dark` on <html>
        overrides site-wide. Paper has no dark mode, so pin them back to the
        :root light values for the printed subtree — otherwise a dark-mode
-       user prints dark cards / low-contrast text onto white paper. Mirrors
-       the light block of :root in app.css. */
+       user prints dark cards / low-contrast text onto white paper. Print keeps its own neutral palette. */
     :global(.print-shell) {
       --canvas: 39 67% 97%;
       --background: var(--canvas);

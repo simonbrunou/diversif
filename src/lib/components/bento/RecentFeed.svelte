@@ -91,7 +91,7 @@
             >
               {formatTime(group.givenAt, getLocale(), options)}
             </time>
-            <FoodPicture entry={first} />
+            <FoodPicture name={first.foodName} category={first.category} />
             <span class="who flex min-w-0 flex-col gap-1">
               <strong>{group.members.map((r) => r.foodName).join(', ')}</strong>
               <span class="meta text-xs">
@@ -125,7 +125,7 @@
 <style>
   h3,
   .meta {
-    color: var(--garden-muted);
+    color: hsl(var(--ink-soft));
   }
   .meal {
     display: grid;

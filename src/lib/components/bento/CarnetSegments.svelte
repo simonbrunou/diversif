@@ -28,7 +28,7 @@
 
 <nav
   aria-label={m.carnetSegmentsAriaLabel()}
-  class="mb-3 flex gap-1 rounded-full bg-surface-2 p-1"
+  class="mb-4 grid grid-cols-2 gap-1 rounded-tile bg-surface-2 p-1 min-[22rem]:grid-cols-4 min-[22rem]:rounded-full"
 >
   {#each SEGMENTS as seg (seg.id)}
     {@const active = seg.id === currentSegment}
@@ -38,7 +38,7 @@
       data-sveltekit-reset="false"
       data-sveltekit-replacestate
       class={cn(
-        'flex min-h-11 flex-1 items-center justify-center rounded-full px-3 text-center text-xs font-semibold transition-colors duration-base ease-soft active:scale-97',
+        'flex min-h-11 flex-1 items-center justify-center rounded-full px-1 text-center text-xs md:text-sm font-semibold transition-colors duration-base ease-soft active:scale-97',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         active ? 'bg-primary text-primary-foreground' : 'text-ink-soft hover:text-foreground'
       )}

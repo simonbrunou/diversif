@@ -2,7 +2,7 @@
   import Modal from './ui/Modal.svelte';
   import * as m from '#lib/paraglide/messages.js';
   import { localizedHref } from '#lib/utils/localized-href.js';
-  import { Plus, Check, Sprout } from '@lucide/svelte';
+  import { Plus, Check } from '@lucide/svelte';
 
   type Child = { id: string; name: string; birthMonth: string };
 
@@ -24,12 +24,12 @@
           onclick={() => (open = false)}
         >
           <span
-            class="bg-avatar-tile flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary-strong"
+            class="bg-surface-2 font-display font-bold flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary-strong"
             aria-hidden="true"
           >
-            <Sprout size={20} />
+            {Array.from(child.name)[0]}
           </span>
-          <span class="flex-1 font-bold">{child.name}</span>
+          <span class="min-w-0 flex-1 font-bold">{child.name}</span>
           {#if child.id === currentChildId}
             <Check size={16} class="text-primary" aria-hidden="true" />
           {/if}

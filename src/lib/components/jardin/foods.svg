@@ -47,4 +47,40 @@
     <ellipse cx="46" cy="47" rx="33" ry="43" transform="rotate(32 46 47)" fill="#fffdf3" stroke="#ead9b9" stroke-width="2" />
     <circle cx="41" cy="55" r="20" fill="#ffae24" />
   </symbol>
+  <symbol id="apricot" viewBox="0 0 100 100" fill="none" stroke-linecap="round">
+    <path d="M47 36Q31 18 42 8" stroke="#755134" stroke-width="6"/>
+    <path d="M45 28Q45 2 80 6Q73 32 45 28" fill="#328759"/>
+    <path d="M49 32C24 16 1 43 12 70C21 98 68 101 85 77C103 47 76 16 49 32" fill="#ffae35"/>
+    <path d="M47 33Q66 48 52 83" stroke="#eb712c" stroke-width="5"/>
+    <path d="M21 57Q21 45 33 41" stroke="#ffe18c" stroke-width="7"/>
+    <ellipse cx="70" cy="67" rx="13" ry="15" fill="#ff8950"/>
+  </symbol>
+  <symbol id="pineapple" viewBox="0 0 100 100" fill="none">
+    <path d="M52 48Q24 38 20 9Q38 16 42 24Q39 9 50 0Q63 9 58 26Q71 9 82 12Q76 40 52 48" fill="#398757"/>
+    <rect x="21" y="29" width="59" height="65" rx="27" fill="#ffc438"/>
+    <path d="M31 39l43 39M25 57l34 32M51 34l24 23M69 39L27 78M75 57L41 89M49 34L25 57" stroke="#e6952b" stroke-width="4"/>
+  </symbol>
+  <symbol id="artichoke" viewBox="0 0 100 100" fill="none">
+    <path d="M43 69h13l6 25H45Z" fill="#72a649"/>
+    <path d="M50 79Q4 54 28 17L37 24L50 5L61 24L74 17Q90 57 50 79" fill="#90be5e"/>
+    <path d="M50 78Q18 61 12 36Q37 34 44 53L50 28Q66 37 60 57Q72 37 88 35Q90 75 50 78" fill="#528c54"/>
+    <path d="M50 78Q28 78 22 58Q38 57 45 63L52 46L60 63L76 58Q73 76 50 78" fill="#79ac4c"/>
+  </symbol>
+  <symbol id="aubergine" viewBox="0 0 100 100" fill="none" stroke-linecap="round">
+    <path d="M73 23C40 8 50 39 22 49C-13 65 21 112 56 85Q97 48 73 23" fill="#76549c"/>
+    <path d="M28 61Q41 58 48 48" stroke="#bb9ed8" stroke-width="8"/>
+    <path d="M40 23Q53 12 67 18Q71 6 84 4L88 11Q76 16 74 22Q90 29 84 46L72 34L61 42L60 28Z" fill="#418052"/>
+  </symbol>
+  <symbol id="tomato" viewBox="0 0 100 100" fill="none" stroke-linecap="round">
+    <ellipse cx="50" cy="56" rx="42" ry="36" fill="#ee493c"/>
+    <path d="M21 54q1 -9 9 -11" stroke="#ffb38b" stroke-width="8"/>
+    <path d="M49 24L27 16L36 27L23 38L46 32L57 44L56 31L79 33L60 24L69 12L55 19L50 6L44 8Z" fill="#268056"/>
+  </symbol>
+  <symbol id="squash" viewBox="0 0 100 100" fill="none">
+    <path d="M43 32Q46 18 57 7L65 14Q54 22 55 35Z" fill="#38734e"/>
+    <ellipse cx="32" cy="56" rx="27" ry="31" fill="#ee7922"/>
+    <ellipse cx="68" cy="56" rx="27" ry="31" fill="#ee7922"/>
+    <ellipse cx="50" cy="56" rx="19" ry="36" fill="#ffa12b"/>
+    <path d="M34 37Q25 57 35 78M66 37Q75 57 65 78" stroke="#da5b22" stroke-width="4"/>
+  </symbol>
 </svg>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Wordmark from '#lib/components/jardin/Wordmark.svelte';
   import Card from '#lib/components/ui/Card.svelte';
   import Button from '#lib/components/ui/Button.svelte';
   import Callout from '#lib/components/ui/Callout.svelte';
@@ -64,7 +65,7 @@
       </Callout>
     </div>
   {/if}
-  <LandingHeroBento child={null} />
+  <LandingHeroBento />
   <LandingFeaturesBento />
 
   <section class="mx-auto w-full px-4 max-w-4xl pb-4 text-center">
@@ -74,7 +75,7 @@
         <li>
           <a
             href={localizedHref(chip.href)}
-            class="inline-flex items-center rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            class="inline-flex min-h-11 items-center rounded-full bg-surface-2 px-4 py-1 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             {chip.label}
           </a>
@@ -87,7 +88,8 @@
   <LandingClosingCtaBento />
 {:else}
   <div class="mx-auto w-full px-4 max-w-2xl py-10">
-    <h1 class="text-2xl font-semibold">{m.kidPickerTitle()}</h1>
+    <Wordmark />
+    <h1 class="mt-8 font-display text-3xl font-bold">{m.kidPickerTitle()}</h1>
     <p class="mt-2 text-sm text-muted-foreground">{m.kidPickerSubtitle()}</p>
 
     <div class="mt-6 grid gap-3">

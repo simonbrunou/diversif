@@ -97,42 +97,21 @@ The app is deliberately small. We don't ship dashboards, gamification mechanics,
 
 ## Brand & visual identity
 
-### Aujourd’hui
+### Jardin
 
-The child dashboard uses Jardin, the illustrated journal in `DESIGN.md`. It puts recent meals and the person who logged them together. A 48 h observation reminder takes precedence over the journal. The rest of the app keeps the visual register below.
+The app is an illustrated journal. Use the apple wordmark and green ink throughout. Give the public home page and Aujourd’hui room for the garden scene. Use smaller illustrations on section headings. Keep editing and settings focused on the task.
 
-### Visual register: "joyful bento"
+On Aujourd’hui, put recent meals and the person who logged them together. A 48 h observation reminder takes precedence over the journal. Keep routine reminders beside the summary on wide screens.
 
-A celebratory pastel palette (peach / butter / mint / sky / lilac) over a warm cream canvas. **Sage** (`#6b8e6b`) is the brand primary — carried over from the previous brand so existing users recognise it. The design avoids the two reflexive answers a tracker-of-a-medical-thing usually gets:
+### Palette
 
-1. **NOT clinical / hospital portal.** No navy + white + teal, no Helvetica, no "professional and clinical" — that visual register is for institutional medical software, and a parent at 11pm doesn't want to feel like they're in a hospital.
-2. **NOT SaaS-cream productivity.** No Notion/Linear/Stripe palette (warm gray + indigo + screenshot-perfect alignment grids). That's a productivity-tool register; this is a baby-care register.
+The light theme uses cream paper (`#fffdf7`), green ink (`#153f34`), muted ink (`#526861`), pale green panels (`#edf4e5`) and garden green actions (`#174f3d`). The dark theme pairs deep green paper (`#142824`) with light ink (`#eef7e7`) and light green actions (`#c2eeae`).
 
-The bento metaphor: each screen is a tray of small colored compartments. The compartments are warm and inviting; the data inside them is honest.
-
-### Palette tokens
-
-| Role                    | Hex       | Used for                                   |
-| ----------------------- | --------- | ------------------------------------------ |
-| **Primary · sage**      | `#6b8e6b` | FAB, primary CTAs, brand mark, focus ring  |
-| **Canvas · cream**      | `#fdfaf3` | App background                             |
-| **Surface**             | `#ffffff` | Cards, sheets                              |
-| **Surface-2 · warm-50** | `#f6efdc` | Elevated tiles, segmented-control track    |
-| **Ink**                 | `#1a1a1a` | Primary text                               |
-| **Ink-soft**            | `#525252` | Captions, meta                             |
-| **Border · warm-200**   | `#ece5d4` | Hairlines                                  |
-| **Tile · peach-200**    | `#ffd9c0` | New / hero / signup gradient               |
-| **Tile · butter-200**   | `#ffeeb0` | Streaks, milestones, reminders             |
-| **Tile · mint-200**     | `#c8e6d3` | Success, "RAS" reaction, foods-tried count |
-| **Tile · sky-200**      | `#c5dfff` | Info, allergens snapshot                   |
-| **Tile · lilac-200**    | `#e0d5ff` | Discover / suggestions                     |
-| **Severe · coral**      | `#ff8a6b` | RESERVED — "appeler le 15" rail only       |
-
-Each tile token has a paired `--tile-*-fg` sized for WCAG AA at 14px+.
+Keep each reaction colour with its paired foreground. Keep the emergency rail distinct. See `DESIGN.md` for the palette and component rules.
 
 ### Typography
 
-Fraunces Variable (italic) for the emotional / hero register. Inter Variable for everything else. Tabular nums (`'tnum'`) on stat displays so the numbers don't jitter on update.
+Use upright Fraunces for headings and Inter for controls and facts. Use tabular figures for counts.
 
 The type ramp, each step with its font and classes, is in `DESIGN.md`, Typography > Hierarchy. `bun run lint:type-ramp` fails on any font size outside it.
 
@@ -140,7 +119,7 @@ The type ramp, each step with its font and classes, is in `DESIGN.md`, Typograph
 
 ## Strategic principles
 
-1. **Cheer everywhere.** The bento palette + typography apply uniformly to celebratory and tense contexts. Reassurance flows through warmth, not clinical austerity. No alarm-bell red on routine reactions — `réaction` is a soft peach, not a screaming red. Coral is reserved for the literal "appeler le 15" (France's medical emergency line) rail.
+1. **Cheer everywhere.** The Jardin palette and typography apply uniformly to celebratory and tense contexts. Reassurance flows through warmth, not clinical austerity. No alarm-bell red on routine reactions — `réaction` is a soft peach, not a screaming red. Coral is reserved for the literal "appeler le 15" (France's medical emergency line) rail.
 2. **Mobile-first, one-handed.** Every primary tap target is reachable with a parent's thumb. The FAB is centered in the bottom nav for that reason.
 3. **Two taps to log.** From any screen, FAB → pick food → done. Reaction defaults to RAS (the overwhelmingly most common case) so the parent doesn't have to think about it.
 4. **Offline-first.** A log written offline is queued in IndexedDB and replayed on reconnection with idempotency keys. The UI never punishes a parent for a flaky connection.
@@ -191,4 +170,4 @@ Match-and-refuse. If the design starts to look like any of these, rework.
 - A parent opens `/child/<id>` while feeding the baby with one hand. They tap the FAB, type `poire`, tap Poire, tap Enregistrer. The toast appears. They smile and finish the bite. Total: 4 taps, 6 seconds.
 - A parent at 11pm sees a non-RAS reaction in the feed. The reaction card is soft peach — not red. The reassurance card next to it says "Surveillez 30 min" calmly. Nothing on the screen makes their pulse spike.
 - A first-time co-parent invited via a link opens the app cold and immediately knows where they are. The Aujourd'hui screen is self-explanatory; the Carnet segments make sense without a tutorial.
-- The design feels coherent across the welcome dialog, the FAB log sheet, the allergens segment, and the RGPD account-deletion form. Same tokens, same voice, same warmth — even when the topic is "delete my account".
+- The design feels coherent across the welcome dialog, the log form, the allergens segment, and the RGPD account-deletion form. Same tokens, same voice, same warmth — even when the topic is "delete my account".

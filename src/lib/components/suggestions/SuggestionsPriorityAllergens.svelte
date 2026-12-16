@@ -22,7 +22,7 @@
 
 <section>
   <h2
-    class="mb-2 text-sm font-semibold uppercase tracking-wider text-reaction-inconfort-foreground"
+    class="mb-2 text-xl font-bold text-foreground"
   >
     {m.suggestionsAllergensHeading()}
   </h2>
@@ -38,8 +38,8 @@
         })}
       >
         <Card class="p-3 transition-colors hover:bg-accent">
-          <div class="flex items-center justify-between gap-2">
-            <span class="truncate font-medium">{f.name}</span>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="min-w-0 font-medium">{f.name}</span>
             <Badge variant="inconfort" class="shrink-0">
               {getAllergenLabel(f.allergenType)}
             </Badge>

@@ -58,32 +58,36 @@
 </script>
 
 <div class="flex flex-col gap-3">
-  <div class="grid grid-cols-3 gap-3">
-    <!--
-      Counters are Inter 800 with tabular figures, not the display serif:
-      Fraunces has no tabular variant, so these jittered on increment, and
-      DESIGN.md reserves the italic serif for feeling rather than facts.
-      Labels take each tile's own -foreground instead of ink-soft — grey on
-      butter measured 4.73:1 in dark against a 4.5 floor, 0.23 of headroom,
-      which is precisely what The Paired Foreground Rule exists to prevent.
-    -->
-    <Card as="article" variant="tile-mint" class="p-4" aria-label={m.carnetBilanDiversity()}>
-      <p class="text-xs font-medium uppercase tracking-wider text-tile-mint-foreground">
+  <div class="grid rounded-hero bg-surface-2 min-[22rem]:grid-cols-3">
+    <Card
+      as="article"
+      class="border-0 bg-transparent p-3 shadow-none md:p-5"
+      aria-label={m.carnetBilanDiversity()}
+    >
+      <p class="text-sm font-semibold text-ink-soft">
         {m.carnetBilanDiversity()}
       </p>
       <p class="mt-1 text-numeric font-extrabold leading-none tabular-nums">{diversityScore}</p>
-      <p class="mt-1 text-2xs leading-tight text-tile-mint-foreground">
+      <p class="mt-1 text-2xs leading-tight text-ink-soft">
         {m.carnetBilanDiversityCaption()}
       </p>
     </Card>
-    <Card as="article" variant="tile-butter" class="p-4" aria-label={m.carnetBilanFoods()}>
-      <p class="text-xs font-medium uppercase tracking-wider text-tile-butter-foreground">
+    <Card
+      as="article"
+      class="border-0 bg-transparent p-3 shadow-none md:p-5"
+      aria-label={m.carnetBilanFoods()}
+    >
+      <p class="text-sm font-semibold text-ink-soft">
         {m.carnetBilanFoods()}
       </p>
       <p class="mt-1 text-numeric font-extrabold leading-none tabular-nums">{distinctFoods}</p>
     </Card>
-    <Card as="article" variant="tile-sky" class="p-4" aria-label={m.carnetBilanTextures()}>
-      <p class="text-xs font-medium uppercase tracking-wider text-tile-sky-foreground">
+    <Card
+      as="article"
+      class="border-0 bg-transparent p-3 shadow-none md:p-5"
+      aria-label={m.carnetBilanTextures()}
+    >
+      <p class="text-sm font-semibold text-ink-soft">
         {m.carnetBilanTextures()}
       </p>
       <p class="mt-1 text-numeric font-extrabold leading-none tabular-nums">
@@ -92,8 +96,8 @@
     </Card>
   </div>
   {#if weeklyEntries.length > 0}
-    <article class="rounded-tile bg-canvas p-4 shadow-soft">
-      <p class="mb-3 text-xs font-medium uppercase tracking-wider text-ink-soft">{m.carnetBilanLast7Days()}</p>
+    <article class="rounded-tile border p-4">
+      <p class="mb-3 text-sm font-semibold text-ink-soft">{m.carnetBilanLast7Days()}</p>
       <!--
         role="list"/"listitem" is required, not decoration: axe flagged
         `aria-prohibited-attr` (serious, 7 nodes) because `aria-label` on a

@@ -22,7 +22,7 @@
   } = $props();
 
   const TONES: Record<Tone, string> = {
-    default: 'text-ink-soft',
+    default: 'text-ink',
     // `text-destructive` is the coral background hue (≈2.4:1 on canvas, far
     // worse on tinted cards). `text-severe-text` is the readable warm-red
     // variant defined in app.css for severe-flavoured text on light surfaces.
@@ -30,11 +30,11 @@
   };
 
   const SIZES: Record<Size, string> = {
-    sm: 'text-xs',
-    md: 'text-sm'
+    sm: 'text-sm font-sans',
+    md: 'text-xl'
   };
 
-  const baseClasses = 'mb-2 font-semibold uppercase tracking-wider';
+  const baseClasses = 'mb-3 font-display font-bold tracking-tight';
 </script>
 
 {#if as === 'h3'}

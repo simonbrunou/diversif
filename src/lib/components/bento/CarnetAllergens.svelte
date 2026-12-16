@@ -56,11 +56,11 @@
     {/if}
   </div>
 {:else}
-  <ul class="flex flex-col gap-2">
+  <ul class="grid gap-2 md:grid-cols-2">
     {#each items as item (item.id)}
       <li
         class={cn(
-          'flex items-center justify-between rounded-tile border border-border/40 bg-canvas p-3 shadow-soft',
+          'flex items-center justify-between gap-2 rounded-tile border bg-surface p-4',
           item.state === 'reaction' &&
             'border-severe/40 bg-reaction-reaction/20 text-reaction-reaction-foreground',
           item.state === 'inconfort' &&

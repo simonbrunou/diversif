@@ -19,7 +19,7 @@ export const SITE = {
   locale: 'fr_FR',
   lang: 'fr',
   twitter: '@diversif',
-  themeColor: '#6b8e6b',
+  themeColor: '#174f3d',
   ogImage: '/og-image.svg',
   ogImageFallback: '/icons/icon-512.png',
   ogImageWidth: 1200,

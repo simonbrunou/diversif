@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeading from '#lib/components/jardin/PageHeading.svelte';
   import Button from '#lib/components/ui/Button.svelte';
   import Callout from '#lib/components/ui/Callout.svelte';
   import Card from '#lib/components/ui/Card.svelte';
@@ -67,14 +68,15 @@
   {/if}
 
   <section lang="fr" class="space-y-8">
-  <header class="space-y-2">
-    <h1 class="text-2xl font-semibold leading-tight md:text-3xl">Les 12 allergènes suivis</h1>
-    <p class="max-w-2xl text-sm text-muted-foreground">
+  <PageHeading scene="family">
+      <h1 class="text-2xl font-bold leading-tight md:text-3xl">Les 12 allergènes suivis</h1>
+    </PageHeading>
+    <p class="text-sm leading-relaxed text-ink-soft">
       Les recommandations actuelles sont claires : ne plus retarder l'introduction des allergènes
       une fois la diversification commencée entre 4 et 6 mois. L’effet préventif est surtout
       démontré pour l’œuf bien cuit et l’arachide.
     </p>
-  </header>
+
 
   <Card class="p-4 md:p-5">
     <p class="text-sm text-foreground/90">
@@ -103,12 +105,12 @@
         onclick={() => (openAllergenId = a.id)}
         class="rounded-lg border bg-card p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <!-- Inside <section lang="fr">: a localized label declares its own
                lang. -->
           <span lang={getLocale()} class="font-medium">{getAllergenLabel(a.id)}</span>
-            <Badge variant="default" class="shrink-0 text-3xs">
-              {g.timing}
+          <Badge variant="default" class="max-w-full text-3xs">
+            {g.timing}
           </Badge>
         </div>
         <p class="mt-1 line-clamp-2 text-xs text-muted-foreground">{g.why}</p>

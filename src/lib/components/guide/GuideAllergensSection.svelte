@@ -49,12 +49,12 @@
         onclick={() => (openAllergenId = a.id)}
         class="rounded-lg border bg-card p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <!-- The guide sits in <section lang="fr">: a localized label declares
                its own lang. -->
           <span lang={getLocale()} class="font-medium">{getAllergenLabel(a.id)}</span>
-            <Badge variant="default" class="shrink-0 text-3xs">
-              {g.timing}
+          <Badge variant="default" class="max-w-full text-3xs">
+            {g.timing}
           </Badge>
         </div>
         <p class="mt-1 line-clamp-2 text-xs text-muted-foreground">{g.why}</p>

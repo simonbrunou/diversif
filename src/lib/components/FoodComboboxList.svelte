@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FoodPicture from '#lib/components/jardin/FoodPicture.svelte';
   import { normalize } from '#lib/utils/search.js';
   import { getAllergenLabel } from '#lib/utils/allergens.js';
   import CategoryTag from '#lib/components/CategoryTag.svelte';
@@ -27,22 +28,23 @@
   } = $props();
 </script>
 
-<ul class="max-h-72 divide-y overflow-y-auto rounded-md border bg-card">
+<ul class="max-h-72 divide-y overflow-y-auto rounded-tile border bg-card">
   {#each filtered as f (f.id)}
     <li>
       <button
         type="button"
         aria-pressed={isSelected ? isSelected(f.id) : undefined}
-        class="flex min-h-11 w-full items-center justify-between px-3 py-2 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        class="flex min-h-11 w-full items-center gap-2 px-3 py-2 aria-pressed:bg-surface-2 text-left transition-colors hover:bg-accent focus-visible:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         onclick={() => onPick(f.id)}
       >
-        <span class="min-w-0 truncate">
+        <FoodPicture name={f.name} category={f.category} compact />
+        <span class="min-w-0 flex-1">
           <span class="font-medium">{f.name}</span>
           {#if normalize(f.name).includes(normalize(query)) === false && query}
             <span class="ml-1 text-xs text-muted-foreground">{m.foodComboboxApproximate()}</span>
           {/if}
         </span>
-        <span class="ml-2 flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+        <span class="flex max-w-1/2 flex-wrap items-center justify-end gap-1.5 text-xs text-muted-foreground">
           <CategoryTag id={f.category} size="sm" />
           {#if f.allergenType}
             · {getAllergenLabel(f.allergenType)}

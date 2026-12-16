@@ -1,26 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Diversif — diversifier en confiance">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ffd9c0"/>
-      <stop offset="60%" stop-color="#ffeeb0"/>
-      <stop offset="100%" stop-color="#fdfaf3"/>
-    </linearGradient>
-    <clipPath id="mark">
-      <rect x="80" y="220" width="200" height="200" rx="44"/>
-    </clipPath>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <g clip-path="url(#mark)">
-    <rect x="80" y="220" width="200" height="200" fill="#6b8e6b"/>
-    <path d="M280 220 L80 420 L280 420 Z" fill="#ffd9c0"/>
+  <rect width="1200" height="630" fill="#d5effb"/>
+  <path d="M0 500Q310 415 613 486T1200 482V630H0Z" fill="#a5ce70"/>
+  <path d="M0 575Q460 468 778 541T1200 539V630H0Z" fill="#68ae71"/>
+  <g transform="translate(816 106) scale(3) rotate(-12 50 50)" fill="none" stroke-linecap="round">
+    <path d="M49 36Q48 15 37 10" stroke="#633829" stroke-width="6"/>
+    <path d="M50 26Q50 3 79 6Q73 25 50 26" fill="#2c9060"/>
+    <path d="M49 30C2 7 -2 75 33 91Q41 95 50 90C90 105 116 6 49 30" fill="#f4533f"/>
+    <path d="M24 50Q25 41 34 40" stroke="#ffab84" stroke-width="6"/>
+      <path d="M36 58v3M63 58v3M44 67q6 8 12 0" stroke="#392c26" stroke-width="6"/>
   </g>
-  <text x="320" y="320" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="84" font-weight="500" fill="#1f3e1a">
-    Diversifier
-  </text>
-  <text x="320" y="412" font-family="Fraunces, Georgia, serif" font-style="italic" font-size="84" font-weight="500" fill="#1f3e1a">
-    en confiance.
-  </text>
-  <text x="80" y="560" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="500" fill="#3e2a14" letter-spacing="2">
-    Suivi quotidien · sourcé HCSP, ESPGHAN, EAT, LEAP
-  </text>
+  <g font-family="Fraunces, Georgia, serif" fill="#153f34" font-weight="700">
+    <text x="84" y="123" font-size="52">diversif</text>
+    <text x="80" y="280" font-size="92">Diversifier</text>
+    <text x="80" y="376" font-size="92">en confiance.</text>
+  </g>
 </svg>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PageHeading from '../jardin/PageHeading.svelte';
   import { enhance } from '$app/forms';
   import Button from '#lib/components/ui/Button.svelte';
   import Label from '#lib/components/ui/Label.svelte';
@@ -27,7 +28,7 @@
 
 <form
   method="POST"
-  class="rounded-hero bg-surface px-6 py-7 shadow-soft"
+  class="w-full"
   use:enhance={() => {
     submitting = true;
     return async ({ update }) => {
@@ -44,7 +45,7 @@
     };
   }}
 >
-  <h1 class="font-display text-3xl italic">{m.onboardingTitle()}</h1>
+  <PageHeading scene="family" title={m.onboardingTitle()} />
   <p class="mt-1 text-sm text-ink-soft">{m.onboardingSubtitle()}</p>
 
   <Label for="firstName" class="mt-6 block">{m.onboardingFirstNameLabel()}</Label>
@@ -56,7 +57,7 @@
     bind:value={firstName}
     aria-invalid={errors?.firstName ? 'true' : undefined}
     aria-describedby={errors?.firstName ? 'firstName-error' : undefined}
-    class="mt-1 w-full rounded-tile border border-border bg-canvas px-3 py-2 text-sm"
+    class="mt-1 min-h-11 w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm"
   />
   {#if errors?.firstName}
     <p id="firstName-error" class="mt-1 text-xs text-severe-text">{errors.firstName}</p>
@@ -71,7 +72,7 @@
     bind:value={birthDate}
     aria-invalid={errors?.birthDate ? 'true' : undefined}
     aria-describedby={errors?.birthDate ? 'birthDate-error' : undefined}
-    class="mt-1 w-full rounded-tile border border-border bg-canvas px-3 py-2 text-sm"
+    class="mt-1 min-h-11 w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm"
   />
   {#if errors?.birthDate}
     <p id="birthDate-error" class="mt-1 text-xs text-severe-text">{errors.birthDate}</p>

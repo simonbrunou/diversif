@@ -23,14 +23,14 @@
   block and would put a space before the comma of a hint that follows the
   shown age.
 -->
-<LinkRow {href} variant="tile-peach" lift class="mb-2 px-4">
+<LinkRow {href} class="mb-2 bg-surface-2 px-4 shadow-none hover:underline">
   <span
     aria-hidden="true"
-    class="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-sm font-bold"
+    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-canvas font-display text-xl font-bold"
   >
     {child.name.charAt(0)}
   </span>
-  <span class="flex-1">
+  <span class="min-w-0 flex-1">
     <p class="text-sm font-bold leading-tight">{child.name}</p>
     <p class="text-xs text-ink-soft">
       <span aria-hidden="true">{age}</span>

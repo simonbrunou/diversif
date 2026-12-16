@@ -19,7 +19,7 @@
   import { markHydrated } from '#lib/hydration.js';
   import PublicHeader from '#lib/components/PublicHeader.svelte';
   import PublicFooter from '#lib/components/PublicFooter.svelte';
-  import AppShellBento from '#lib/components/AppShellBento.svelte';
+  import JardinShell from '#lib/components/jardin/JardinShell.svelte';
   import ReloadPrompt from '#lib/components/ReloadPrompt.svelte';
   import JsonLd from '#lib/components/JsonLd.svelte';
   import { currentTitle } from '#lib/components/PageTitle.svelte';
@@ -51,7 +51,7 @@
 
   const isAccountRoute = $derived(unprefixedPath.startsWith('/account'));
 
-  const bentoKids = $derived(
+  const kids = $derived(
     data.children.map((c) => ({
       id: String(c.id),
       name: c.name,
@@ -271,16 +271,14 @@
 <a href="#main" class="skip-link">{m.chromeSkipToContent()}</a>
 
 <div class="safe-top flex min-h-dvh flex-col">
-  {#if page.route.id === '/child/[id]' && !page.error}
-    {@render children()}
-  {:else if isChildRoute || isAccountRoute}
-    <AppShellBento
-      kids={bentoKids}
+  {#if isChildRoute || isAccountRoute}
+    <JardinShell
+      kids={kids}
       currentChildId={data.currentChildId ?? undefined}
       currentPath={unprefixedPath}
     >
       {@render children()}
-    </AppShellBento>
+    </JardinShell>
   {:else if isPublicShell}
     <PublicHeader user={data.user} {firstChildId} />
     <main id="main" class="flex flex-1 flex-col">

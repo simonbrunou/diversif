@@ -133,7 +133,7 @@
 <PageTitle title={pageTitle} />
 
 {#if data.meal}
-  <div class="mx-auto w-full px-4 max-w-xl space-y-5 py-6">
+  <div class="mx-auto w-full max-w-xl space-y-5">
     <BackHeader
       title={m.mealEditTitle()}
       subtitle={m.logFormSubtitle({ name: data.child.name })}
@@ -273,7 +273,7 @@
     failureMessage={m.errorsGenericFallback()}
   />
 {:else}
-  <div class="mx-auto w-full px-4 max-w-xl space-y-5 py-6">
+  <div class="mx-auto w-full max-w-xl space-y-5">
     <BackHeader
       title={m.logEditTitle()}
       subtitle={m.logFormSubtitle({ name: data.child.name })}

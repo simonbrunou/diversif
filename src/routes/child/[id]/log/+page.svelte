@@ -90,7 +90,7 @@
 
 <PageTitle title={m.chromeChildPageTitle({ page: m.logFormTitle(), name: data.child.name })} />
 
-<div class="mx-auto w-full px-4 max-w-xl space-y-5 py-6">
+<div class="mx-auto w-full max-w-xl space-y-5">
   <BackHeader
     title={m.logFormTitle()}
     subtitle={m.logFormSubtitle({ name: data.child.name })}
@@ -253,7 +253,7 @@
       />
     </Field>
 
-    <div class="flex gap-2">
+    <div class="flex flex-wrap gap-2">
       <Button type="submit" size="lg" class="flex-1" loading={submitting}>
         {submitting ? m.logFormSubmitting() : m.logFormSubmitCta()}
       </Button>

@@ -28,7 +28,7 @@
 
   <section lang="fr" class="mt-8 space-y-3">
     <header class="space-y-2">
-      <h1 class="font-display text-3xl italic">Politique de confidentialité</h1>
+      <h1 class="font-display text-3xl font-bold tracking-tight">Politique de confidentialité</h1>
       <p class="text-sm leading-relaxed">Dernière mise à jour : 9 octobre 2026.</p>
     </header>
 
