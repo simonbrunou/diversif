@@ -69,7 +69,7 @@
 
   <section lang="fr" class="space-y-8">
   <PageHeading scene="family">
-      <h1 class="text-2xl font-bold leading-tight md:text-3xl">Les 12 allergènes suivis</h1>
+      <h1 class="min-w-0 text-2xl font-bold leading-tight md:text-3xl">Les 12 allergènes suivis</h1>
     </PageHeading>
     <p class="text-sm leading-relaxed text-ink-soft">
       Les recommandations actuelles sont claires : ne plus retarder l'introduction des allergènes

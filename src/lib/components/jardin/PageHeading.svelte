@@ -22,12 +22,12 @@
   {#if children}
     {@render children()}
   {:else}
-    <h1 class="font-display text-3xl font-bold leading-tight tracking-tight md:text-4xl">
+    <h1 class="min-w-0 font-display text-3xl font-bold leading-tight tracking-tight md:text-4xl">
       {title}
     </h1>
   {/if}
   {#if subtitle}
-    <p class="mt-1 text-xs font-medium tabular-nums md:text-sm">{subtitle}</p>
+    <p class="mt-1 min-w-0 text-xs font-medium tabular-nums md:text-sm">{subtitle}</p>
   {/if}
   <svg
     preserveAspectRatio="xMaxYMax meet"

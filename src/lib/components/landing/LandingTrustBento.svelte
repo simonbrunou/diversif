@@ -18,7 +18,7 @@
       {#each PILLARS as p (p.key)}
         <li class="flex items-center justify-center gap-3 text-left">
           <p.icon size={18} class="shrink-0 text-primary" aria-hidden="true" />
-          <span class="text-sm font-bold leading-tight">{m[p.key]()}</span>
+          <span class="min-w-0 text-sm font-bold leading-tight">{m[p.key]()}</span>
         </li>
       {/each}
     </ul>

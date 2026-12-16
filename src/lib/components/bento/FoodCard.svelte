@@ -37,7 +37,7 @@
   <FoodPicture {name} {category} />
   <span class="min-w-0 flex-1">
     <strong class="block text-sm group-hover:underline">{name}</strong>
-    <span class="mt-1 block text-xs text-ink-soft">
+    <span class="mt-1 block text-xs tabular-nums text-ink-soft">
       {isUntried ? m.carnetFoodCardUntried() : m.carnetFoodCardTried({ count: String(tried) })}
       {#if texture && !isUntried}
         · {getTextureLabel(texture)}

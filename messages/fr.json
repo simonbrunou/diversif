@@ -33,7 +33,7 @@
   "chromeChildPageTitle": "{page} : {name} · Diversif",
   "chromeFabLog": "Enregistrer un repas",
   "chromeFabLogShort": "Enregistrer",
-  "chromeHeaderChangeChild": "changer",
+  "chromeHeaderChangeChild": "{name}, {age}, changer d’enfant",
   "categoryAllergenes": "Allergènes",
   "categoryAromates": "Aromates",
   "categoryAutre": "Autre",

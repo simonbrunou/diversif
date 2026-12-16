@@ -32,9 +32,8 @@
   >
     {Array.from(child.name)[0]}
   </span>
-  <span class="min-w-0">
-    {child.name}, {ageLabel}<span class="sr-only">, {m.chromeHeaderChangeChild()}</span>
-  </span>
+  <span aria-hidden="true" class="min-w-0">{child.name}, {ageLabel}</span>
+  <span class="sr-only">{m.chromeHeaderChangeChild({ name: child.name, age: ageLabel })}</span>
   <ChevronDown size={16} class="shrink-0" aria-hidden="true" />
 </button>
 

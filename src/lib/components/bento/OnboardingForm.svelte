@@ -2,6 +2,7 @@
   import PageHeading from '../jardin/PageHeading.svelte';
   import { enhance } from '$app/forms';
   import Button from '#lib/components/ui/Button.svelte';
+  import Input from '#lib/components/ui/Input.svelte';
   import Label from '#lib/components/ui/Label.svelte';
   import SectionHeader from '#lib/components/ui/SectionHeader.svelte';
   import * as m from '#lib/paraglide/messages.js';
@@ -49,7 +50,7 @@
   <p class="mt-1 text-sm text-ink-soft">{m.onboardingSubtitle()}</p>
 
   <Label for="firstName" class="mt-6 block">{m.onboardingFirstNameLabel()}</Label>
-  <input
+  <Input
     id="firstName"
     name="firstName"
     type="text"
@@ -57,14 +58,14 @@
     bind:value={firstName}
     aria-invalid={errors?.firstName ? 'true' : undefined}
     aria-describedby={errors?.firstName ? 'firstName-error' : undefined}
-    class="mt-1 min-h-11 w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm"
+    class="mt-1"
   />
   {#if errors?.firstName}
     <p id="firstName-error" class="mt-1 text-xs text-severe-text">{errors.firstName}</p>
   {/if}
 
   <Label for="birthDate" class="mt-4 block">{m.onboardingBirthDateLabel()}</Label>
-  <input
+  <Input
     id="birthDate"
     name="birthDate"
     type="date"
@@ -72,7 +73,7 @@
     bind:value={birthDate}
     aria-invalid={errors?.birthDate ? 'true' : undefined}
     aria-describedby={errors?.birthDate ? 'birthDate-error' : undefined}
-    class="mt-1 min-h-11 w-full rounded-lg border border-input bg-surface px-3 py-2 text-sm"
+    class="mt-1"
   />
   {#if errors?.birthDate}
     <p id="birthDate-error" class="mt-1 text-xs text-severe-text">{errors.birthDate}</p>
@@ -90,7 +91,7 @@
       aria-label={m.onboardingInviteCheckbox()}
       class="mt-0.5"
     />
-    <label for="inviteCoparent" aria-hidden="true">
+    <label for="inviteCoparent" class="min-w-0" aria-hidden="true">
       {m.onboardingInviteCheckbox()}
       <span class="block text-xs text-ink-soft">{m.onboardingInviteCaption()}</span>
     </label>

@@ -58,7 +58,7 @@
 
   <section lang="fr" class="space-y-8">
     <PageHeading scene="journal">
-      <h1 class="text-2xl font-bold leading-tight md:text-3xl">Sources et références</h1>
+      <h1 class="min-w-0 text-2xl font-bold leading-tight md:text-3xl">Sources et références</h1>
     </PageHeading>
       <p class="text-sm leading-relaxed text-ink-soft">
         Toutes les recommandations affichées dans Diversif s'appuient sur des sources publiques et

@@ -29,6 +29,23 @@
   }
 </script>
 
+{#snippet accountActions()}
+  {#if user}
+    <Button href={dashboardHref} variant="outline" size="sm">
+      {m.chromePublicHeaderMyDashboard()}
+    </Button>
+    <Button href={localizedHref('/account')} variant="ghost" size="sm">
+      {m.chromePublicHeaderMyAccount()}
+    </Button>
+  {:else}
+    <Button href={localizedHref('/login')} variant="ghost" size="sm">
+      {m.chromePublicNavLogin()}
+    </Button>
+    <Button href={localizedHref('/signup')} size="sm">{m.chromePublicHeaderNavSignup()}</Button>
+  {/if}
+  <LocaleSwitcher />
+{/snippet}
+
 <SharedTopBar>
   <nav aria-label={m.chromePublicHeaderNavLabel()} class="hidden lg:block">
     <ul class="flex items-center gap-1 text-sm">
@@ -47,20 +64,7 @@
   </nav>
 
   <div class="hidden items-center gap-2 lg:flex">
-    {#if user}
-      <Button href={dashboardHref} variant="outline" size="sm">
-        {m.chromePublicHeaderMyDashboard()}
-      </Button>
-      <Button href={localizedHref('/account')} variant="ghost" size="sm">
-        {m.chromePublicHeaderMyAccount()}
-      </Button>
-    {:else}
-      <Button href={localizedHref('/login')} variant="ghost" size="sm">
-        {m.chromePublicNavLogin()}
-      </Button>
-      <Button href={localizedHref('/signup')} size="sm">{m.chromePublicHeaderNavSignup()}</Button>
-    {/if}
-    <LocaleSwitcher />
+    {@render accountActions()}
   </div>
 
   <button
@@ -97,22 +101,7 @@
             {/each}
           </ul>
           <div class="flex flex-wrap items-center gap-2 pt-2">
-            {#if user}
-              <Button href={dashboardHref} variant="outline" size="sm">
-                {m.chromePublicHeaderMyDashboard()}
-              </Button>
-              <Button href={localizedHref('/account')} variant="ghost" size="sm">
-                {m.chromePublicHeaderMyAccount()}
-              </Button>
-            {:else}
-              <Button href={localizedHref('/login')} variant="ghost" size="sm">
-                {m.chromePublicNavLogin()}
-              </Button>
-              <Button href={localizedHref('/signup')} size="sm">
-                {m.chromePublicHeaderNavSignup()}
-              </Button>
-            {/if}
-            <LocaleSwitcher />
+            {@render accountActions()}
           </div>
         </div>
       </div>

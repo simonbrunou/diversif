@@ -77,7 +77,7 @@
 
   <section lang="fr" class="space-y-8">
   <PageHeading scene="explore">
-      <h1 class="text-2xl font-bold leading-tight md:text-3xl">Diversifier en confiance, sources à l'appui</h1>
+      <h1 class="min-w-0 text-2xl font-bold leading-tight md:text-3xl">Diversifier en confiance, sources à l'appui</h1>
     </PageHeading>
     <p class="text-sm leading-relaxed text-ink-soft">
       L'essentiel sur la diversification alimentaire de 4 mois à 3 ans : démarrer, allergènes,

@@ -44,7 +44,7 @@
             <span class="ml-1 text-xs text-muted-foreground">{m.foodComboboxApproximate()}</span>
           {/if}
         </span>
-        <span class="flex max-w-1/2 flex-wrap items-center justify-end gap-1.5 text-xs text-muted-foreground">
+        <span class="flex min-w-0 max-w-1/2 flex-wrap items-center justify-end gap-1.5 text-xs text-muted-foreground">
           <CategoryTag id={f.category} size="sm" />
           {#if f.allergenType}
             · {getAllergenLabel(f.allergenType)}
@@ -70,7 +70,7 @@
       class="flex items-center justify-center gap-1.5 bg-muted/40 px-3 py-2 text-center text-xs text-muted-foreground"
     >
       <ListFilter size={12} aria-hidden="true" />
-      <span>{m.foodComboboxCapped()}</span>
+      <span class="min-w-0">{m.foodComboboxCapped()}</span>
     </li>
   {/if}
 </ul>

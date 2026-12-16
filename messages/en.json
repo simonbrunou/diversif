@@ -33,7 +33,7 @@
   "chromeChildPageTitle": "{page}: {name} · Diversif",
   "chromeFabLog": "Log a meal",
   "chromeFabLogShort": "Log",
-  "chromeHeaderChangeChild": "switch",
+  "chromeHeaderChangeChild": "{name}, {age}, switch child",
   "categoryAllergenes": "Allergens",
   "categoryAromates": "Herbs & spices",
   "categoryAutre": "Other",

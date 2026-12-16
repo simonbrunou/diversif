@@ -14,3 +14,10 @@
   </div>
   {#if below}{@render below()}{/if}
 </header>
+
+<style>
+  header :global(a[aria-current='page']) {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.25em;
+  }
+</style>
