@@ -5,18 +5,14 @@
 
   let {
     childId,
-    loggedCount,
-    total,
-    allergenHref,
+    allergens,
     foodsIntroduced,
     weekCount,
     streakCurrent,
     streakRecord
   }: {
     childId: string;
-    loggedCount: number;
-    total: number;
-    allergenHref: string;
+    allergens: { loggedCount: number; total: number; href: string };
     foodsIntroduced: number;
     weekCount: number;
     streakCurrent: number;
@@ -64,10 +60,10 @@
       {streakCurrent} <span class="text-xs font-medium">{streakUnit}</span>
     </strong><ChevronRight size={16} aria-hidden="true" />
   </a>
-  <a href={allergenHref}>
+  <a href={allergens.href}>
     <span class="icon"><ShieldCheck size={20} aria-hidden="true" /></span>
     <span>{m.aujourdhuiAllergensLogged()}</span>
-    <strong>{loggedCount} / {total}</strong><ChevronRight size={16} aria-hidden="true" />
+    <strong>{allergens.loggedCount} / {allergens.total}</strong><ChevronRight size={16} aria-hidden="true" />
   </a>
 </section>
 

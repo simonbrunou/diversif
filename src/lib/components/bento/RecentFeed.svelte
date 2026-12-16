@@ -1,5 +1,6 @@
 <script lang="ts">
   import Button from '#lib/components/ui/Button.svelte';
+  import Badge from '#lib/components/ui/Badge.svelte';
   import FoodPicture from '../jardin/FoodPicture.svelte';
   import * as m from '#lib/paraglide/messages.js';
   import { getLocale } from '#lib/paraglide/runtime.js';
@@ -16,9 +17,9 @@
     $props();
 
   const reactions = {
-    ras: { label: m.reactionsLabelRas, color: 'bg-tile-mint text-tile-mint-foreground' },
-    reaction: { label: m.reactionsLabelReaction, color: 'bg-reaction-reaction text-reaction-reaction-foreground' },
-    inconfort: { label: m.reactionsLabelInconfort, color: 'bg-tile-butter text-tile-butter-foreground' }
+    ras: m.reactionsLabelRas,
+    reaction: m.reactionsLabelReaction,
+    inconfort: m.reactionsLabelInconfort
   };
   const visible = $derived(groupByMeal(entries).slice(0, 5));
   const options = { timeZone: PARIS_TIME_ZONE };
@@ -94,23 +95,20 @@
             <span class="who flex min-w-0 flex-col gap-1">
               <strong>{group.members.map((r) => r.foodName).join(', ')}</strong>
               <span class="meta text-xs">
-                {#if first.texture && !multiple}{getTextureLabel(first.texture)} ·
+                {#if first.texture}{getTextureLabel(first.texture)} ·
                 {/if}
                 <span class="inline-block">
                   {m.aujourdhuiRecentLoggedBy({ name: first.loggedByName })}
                 </span>
               </span>
             </span>
-            <span
-              class={[
-                'status flex w-fit items-center gap-1 rounded-full px-2 py-1 text-2xs font-semibold lg:text-xs',
-                  reactions[group.worst].color
-              ]}
-            >
-              {#if group.worst === 'ras'}
-                <FaceSlightlySmiling size={15} aria-hidden="true" />
-              {/if}
-              {reactions[group.worst].label()}
+            <span class="status">
+              <Badge variant={group.worst} class="px-2 py-1 text-2xs lg:text-xs">
+                {#if group.worst === 'ras'}
+                  <FaceSlightlySmiling size={15} aria-hidden="true" />
+                {/if}
+                {reactions[group.worst]()}
+              </Badge>
             </span>
             {#if multiple}
               <Pencil size={16} class="hidden lg:block" aria-hidden="true" />

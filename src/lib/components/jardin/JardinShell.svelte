@@ -9,7 +9,7 @@
   import type { ChildSummary } from '#lib/types.js';
   import * as m from '#lib/paraglide/messages.js';
   import { getLocale } from '#lib/paraglide/runtime.js';
-  import apple from './apple.svg';
+  import apple from './apple.svg?no-inline';
   import garden from './garden.svg';
 
   let {
@@ -17,12 +17,14 @@
     kids,
     ageMonths,
     now,
+    observations,
     children
   }: {
     child: { id: number; name: string };
     kids: ChildSummary[];
     ageMonths: number;
     now: number;
+    observations: Snippet;
     children: Snippet;
   } = $props();
 
@@ -106,6 +108,7 @@
   </header>
 
   <main id="main" class="wrap">
+    {@render observations()}
     <div class="banner relative isolate overflow-hidden rounded-hero">
       <img class="scene" src={garden} alt="" width="1120" height="280" />
       <div class="welcome relative min-w-0">

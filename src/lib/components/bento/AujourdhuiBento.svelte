@@ -1,6 +1,6 @@
 <!-- src/lib/components/bento/AujourdhuiBento.svelte -->
 <script lang="ts">
-  import StatTiles from './StatTiles.svelte';
+  import SummaryList from './SummaryList.svelte';
   import AllergensSnapshot, { type AllergenPillState } from './AllergensSnapshot.svelte';
   import ReminderStrip from './ReminderStrip.svelte';
   import RecentFeed from './RecentFeed.svelte';
@@ -79,7 +79,6 @@
 
   const clearedCount = $derived(allergens.filter((a) => a.state === 'cleared').length);
 
-  const observation = $derived(reminders[0]?.key.startsWith('observation-window:'));
   const loggedCount = $derived(allergens.filter((a) => a.state !== 'todo').length);
   const allergenHref = $derived(localizedHref(`/child/${childId}/foods?segment=allergens`));
 
@@ -99,27 +98,20 @@
   ]);
 </script>
 
-{#if observation}
-  <ReminderStrip {reminders} />
-{/if}
 <div class="journal">
   <RecentFeed entries={recent} {childId} {now} />
   <div class="min-w-0">
     {#if stats.foodsIntroduced > 0}
-      <StatTiles
+      <SummaryList
         foodsIntroduced={stats.foodsIntroduced}
         weekCount={stats.weekCount}
         streakCurrent={streak}
         {streakRecord}
         {childId}
-        {loggedCount}
-        total={allergens.length}
-        {allergenHref}
+        allergens={{ loggedCount, total: allergens.length, href: allergenHref }}
       />
     {/if}
-    {#if !observation}
-      <ReminderStrip {reminders} />
-    {/if}
+    <ReminderStrip {reminders} />
     <AllergensSnapshot items={allergenPills} {clearedCount} foodsHref={allergenHref} />
     <nav aria-label={m.aujourdhuiHandoffsLabel()}>
       <ul class="flex flex-col gap-2">

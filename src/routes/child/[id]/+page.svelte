@@ -1,6 +1,7 @@
 <script lang="ts">
   import JardinShell from '#lib/components/jardin/JardinShell.svelte';
   import AujourdhuiBento from '#lib/components/bento/AujourdhuiBento.svelte';
+  import ReminderStrip from '#lib/components/bento/ReminderStrip.svelte';
   import CoparentActivity from '#lib/components/bento/CoparentActivity.svelte';
   import PageTitle from '#lib/components/PageTitle.svelte';
   import WelcomeDialog from '#lib/components/WelcomeDialog.svelte';
@@ -16,6 +17,10 @@
   import type { ActionData, PageData } from './$types';
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
+  const isObservation = (reminder: PageData['reminders'][number]) =>
+    reminder.key.startsWith('observation-window:');
+  const observationReminders = $derived(data.reminders.filter(isObservation));
+  const routine = $derived(data.reminders.filter((r) => !isObservation(r)));
 
   // Initial state only : once the user closes the dialog (or any other form
   // action runs and re-fires `data`), we must NOT re-open the welcome modal.
@@ -40,6 +45,9 @@
 />
 
 <JardinShell child={data.child} kids={data.children} ageMonths={data.ageMonths} now={data.now}>
+  {#snippet observations()}
+    <ReminderStrip reminders={observationReminders} />
+  {/snippet}
   {#if form?.errorKey}
     <!-- ?/dismissReminder can fail(400) on a malformed key. Before this the
        page destructured only `data`, so the reminder simply stayed put with
@@ -74,7 +82,7 @@
     stats={data.stats}
     streak={data.streak.current}
     streakRecord={data.streak.record}
-    reminders={data.reminders ?? []}
+    reminders={routine}
     allergens={data.bentoAllergens ?? []}
   />
 
