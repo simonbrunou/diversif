@@ -5,8 +5,7 @@
     | 'outline'
     | 'ras'
     | 'inconfort'
-    | 'reaction'
-    | 'severe';
+    | 'reaction';
 
   const VARIANTS: Record<BadgeVariant, string> = {
     default: 'bg-primary text-primary-foreground',
@@ -14,8 +13,7 @@
     outline: 'border border-border text-foreground',
     ras: 'bg-reaction-ras text-reaction-ras-foreground',
     inconfort: 'bg-reaction-inconfort text-reaction-inconfort-foreground',
-    reaction: 'bg-reaction-reaction text-reaction-reaction-foreground',
-    severe: 'bg-severe text-severe-foreground'
+    reaction: 'bg-reaction-reaction text-reaction-reaction-foreground'
   };
 </script>
 

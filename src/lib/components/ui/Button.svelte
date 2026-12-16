@@ -17,7 +17,7 @@
     secondary: 'bg-surface-2 text-foreground hover:bg-surface-2/80',
     outline: 'border border-input bg-surface hover:bg-surface-2 text-foreground',
     ghost: 'hover:bg-surface-2 text-foreground',
-    destructive: 'bg-severe text-severe-foreground hover:bg-severe/90 shadow-card',
+    destructive: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
     'tile-peach': 'bg-tile-peach text-tile-peach-foreground hover:bg-tile-peach/90',
     'tile-mint': 'bg-tile-mint text-tile-mint-foreground hover:bg-tile-mint/90',
     'tile-butter': 'bg-tile-butter text-tile-butter-foreground hover:bg-tile-butter/90',

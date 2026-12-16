@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import * as m from '#lib/paraglide/messages.js';
   import { ChevronDown } from '@lucide/svelte';
   import { ageInMonths } from '#lib/utils/age.js';
@@ -11,7 +12,9 @@
 
   let { child, onSwitch }: { child: Child; onSwitch: () => void } = $props();
 
-  const ageMonths = $derived(ageInMonths(child.birthMonth));
+  const ageMonths = $derived(
+    typeof page.data.ageMonths === 'number' ? page.data.ageMonths : ageInMonths(child.birthMonth)
+  );
   const ageLabel = $derived(
     ageMonths === 1 ? m.childAgeMonthsOne() : m.childAgeMonthsOther({ months: ageMonths })
   );

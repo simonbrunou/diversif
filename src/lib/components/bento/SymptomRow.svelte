@@ -30,7 +30,7 @@
     'flex items-start gap-3 rounded-tile border px-3 py-2 shadow-soft',
     severity === 'neutral' && 'border-border bg-surface',
     severity === 'warn' && 'border-warning bg-tile-butter text-tile-butter-foreground',
-    severity === 'severe' && 'border-severe bg-severe text-severe-foreground'
+    severity === 'severe' && 'border-reaction-reaction bg-reaction-reaction text-reaction-reaction-foreground'
   )}
 >
   <span class="font-mono text-xs">{observedAt}</span>

@@ -32,7 +32,7 @@
   // fallow-ignore-next-line css-token-drift -- the 12px print body size that DESIGN.md sets for print; text-xs would also change the line height
   class="print-shell mx-auto w-full px-4 max-w-4xl space-y-6 py-6 print:max-w-none print:py-0 print:text-[12px] print:text-black"
 >
-  <div class="flex items-center justify-between print:hidden">
+  <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
     <span>
       {#if toolbarStart}{@render toolbarStart()}{/if}
     </span>
@@ -127,8 +127,8 @@
       --severe: 14 100% 71%;
       --severe-foreground: 14 88% 22%;
       --severe-text: 14 88% 22%;
-      --destructive: var(--severe);
-      --destructive-foreground: var(--severe-foreground);
+      --destructive: 344 43% 35%;
+      --destructive-foreground: 0 0% 100%;
       --reaction-ras: var(--tile-mint);
       --reaction-ras-foreground: var(--tile-mint-foreground);
       --reaction-inconfort: var(--tile-butter);

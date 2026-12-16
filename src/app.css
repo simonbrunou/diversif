@@ -198,7 +198,7 @@
     --muted-foreground: var(--ink-soft);
 
     --border: 126 15.2% 87.1%;
-    --input: 147.3 16.4% 73.7%;
+    --input: 155 12% 43%;
     --primary: 160.7 54.9% 20%;
     --primary-foreground: var(--canvas);
     --primary-strong: var(--primary);
@@ -229,11 +229,11 @@
     --warning-foreground: var(--tile-butter-foreground);
     --info: var(--tile-sky);
     --info-foreground: var(--tile-sky-foreground);
-    --severe: 14 100% 71%; /* coral #ff8a6b : appeler le 15 only */
+    --severe: 14 100% 71%; /* Emergency rail only. */
     --severe-foreground: 14 88% 22%; /* dark warm red — AA contrast on the coral bg (~5.4:1) */
     --severe-text: 14 88% 22%; /* readable severe-flavoured text on canvas */
-    --destructive: var(--severe);
-    --destructive-foreground: var(--severe-foreground);
+    --destructive: 344 43% 35%;
+    --destructive-foreground: 0 0% 100%;
 
     /* reactions vocabulary (consumed by ReactionPicker) */
     --reaction-ras: var(--tile-mint);
@@ -292,7 +292,7 @@
     --muted-foreground: var(--ink-soft);
 
     --border: 159.4 24.5% 28%;
-    --input: 156.3 18.6% 40%;
+    --input: 156 18% 53%;
     --primary: 101.2 65.3% 80.8%;
     --primary-foreground: var(--canvas);
     --primary-strong: var(--primary);
@@ -329,8 +329,8 @@
     --severe: 14 100% 71%;
     --severe-foreground: 14 88% 22%;
     --severe-text: 14 100% 87%; /* light peach — readable severe text on dark canvas */
-    --destructive: var(--severe);
-    --destructive-foreground: var(--severe-foreground);
+    --destructive: 344 56% 80%;
+    --destructive-foreground: 344 48% 18%;
 
     --reaction-ras: var(--tile-mint);
     --reaction-ras-foreground: var(--tile-mint-foreground);

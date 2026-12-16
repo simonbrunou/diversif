@@ -40,8 +40,8 @@
   <div class="flex flex-col gap-2">
     {#each categories as cat (cat)}
       <details data-category={cat} class="rounded-tile border bg-surface px-4">
-        <summary class="cursor-pointer py-4 font-display text-xl font-bold">
-          {getCategoryLabel(cat)} ({grouped[cat].length})
+        <summary class="cursor-pointer py-4 font-sans text-sm font-bold">
+          {getCategoryLabel(cat)} <span class="tabular-nums">({grouped[cat].length})</span>
         </summary>
         <div class="grid gap-x-6 pb-3 sm:grid-cols-2 lg:grid-cols-3">
           {#each grouped[cat] as f (f.id)}
