@@ -170,8 +170,10 @@ items() {
 # and in lowercase, since directive names ignore case. It splits every
 # cf-cache-status field on commas too, with no quote handling, into items in
 # uppercase. Sets $seen to the answer's Cache-Control and cf-cache-status, for
-# the PASS line, and $why to why the answer fails: one HIT item, or, with no
-# cf-cache-status at all, no `no-cache` directive. $why is '' when it passes.
+# the PASS line, and $why to why the answer fails: one HIT, STALE or UPDATING
+# item, each a stored copy the edge served without a fresh answer from the
+# origin, or, with no cf-cache-status at all, no `no-cache` directive. $why is
+# '' when it passes.
 worker_caching() {
   local cc cf directives statuses
   cc="$(fields cache-control | joined)"
@@ -181,7 +183,7 @@ worker_caching() {
   statuses="$(fields cf-cache-status | items | tr '[:lower:]' '[:upper:]')"
   seen="Cache-Control ${cc:-none}${cf:+, cf-cache-status $cf}"
   why=''
-  if [[ $'\n'"$statuses"$'\n' == *$'\n'HIT$'\n'* ]]; then
+  if grep -qxE 'HIT|STALE|UPDATING' <<<"$statuses"; then
     why="came from the Cloudflare cache (cf-cache-status: $cf)"
   elif [ -z "$cf" ] && [[ $'\n'"$directives"$'\n' != *$'\n'no-cache$'\n'* ]]; then
     why="Cache-Control is '${cc}', expected no-cache"
@@ -418,7 +420,7 @@ expect /service-worker.js 200 '*javascript*'
 # sends `no-cache`. On 2026-12-18 a cache-busted worker URL then answered
 # MISS, then REVALIDATED twice, but the zone rewrites the Cache-Control it
 # passes on to `max-age=14400`. So an answer with a cf-cache-status fails only
-# on a HIT, and one without, such as the origin's own, fails without a
+# on a HIT, STALE or UPDATING, and one without, such as the origin's own, fails without a
 # `no-cache` directive. The second request goes out only after the first
 # answer passes this caching check, whatever its status, and must answer 200.
 if [ "$code" = late ]; then
