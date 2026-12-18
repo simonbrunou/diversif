@@ -163,6 +163,33 @@ items() {
   tr ',' '\n' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//'
 }
 
+# worker_caching: judge the caching of the last answer to /service-worker.js.
+# It reads every Cache-Control field and drops its quoted strings, an
+# unterminated one up to the end of its field: a comma or a name inside one is
+# part of a value. It splits the rest on commas into directives, each trimmed
+# and in lowercase, since directive names ignore case. It splits every
+# cf-cache-status field on commas too, with no quote handling, into items in
+# uppercase. Sets $seen to the answer's Cache-Control and cf-cache-status, for
+# the PASS line, and $why to why the answer fails: one HIT, STALE or UPDATING
+# item, each a stored copy the edge served without a fresh answer from the
+# origin, or, with no cf-cache-status at all, no `no-cache` directive. $why is
+# '' when it passes.
+worker_caching() {
+  local cc cf directives statuses
+  cc="$(fields cache-control | joined)"
+  cf="$(fields cf-cache-status | joined)"
+  directives="$(fields cache-control | sed -E 's/"([^"\\]|\\.)*"//g; s/".*//' | items |
+    tr '[:upper:]' '[:lower:]')"
+  statuses="$(fields cf-cache-status | items | tr '[:lower:]' '[:upper:]')"
+  seen="Cache-Control ${cc:-none}${cf:+, cf-cache-status $cf}"
+  why=''
+  if grep -qxE 'HIT|STALE|UPDATING' <<<"$statuses"; then
+    why="came from the Cloudflare cache (cf-cache-status: $cf)"
+  elif [ -z "$cf" ] && [[ $'\n'"$directives"$'\n' != *$'\n'no-cache$'\n'* ]]; then
+    why="Cache-Control is '${cc}', expected no-cache"
+  fi
+}
+
 # build: the SHA in the version: "<sha>" of SvelteKit's boot script in the
 # page fetched last, or nothing.
 build() {
@@ -386,30 +413,38 @@ expect_page /guide
 expect_page /en
 expect /_app/env.js 200 '*javascript*'
 expect /service-worker.js 200 '*javascript*'
-# The worker's caching, from the same answer (#826). Sent with no
-# Cache-Control, Cloudflare cached it at the edge, and after a deploy served the
-# previous build's worker, which failed to install. The check reads every
-# Cache-Control field and drops its quoted strings, an unterminated one up to
-# the end of its field: a comma or a name inside one is part of a value. It
-# splits the rest on commas into directives, each trimmed and in lowercase,
-# since directive names ignore case. It splits every cf-cache-status field on
-# commas too, with no quote handling, into items in uppercase: one HIT fails.
-# An answer with no cf-cache-status, such as the origin's own, passes that
-# part.
+# The worker's caching (#826): that answer, then a second request, which can
+# come back a HIT when the edge stored the first answer. Sent with no
+# Cache-Control, Cloudflare cached the worker at the edge, and after a deploy
+# served the previous build's worker, which failed to install. The origin now
+# sends `no-cache`. On 2026-12-18 a cache-busted worker URL then answered
+# MISS, then REVALIDATED twice, but the zone rewrites the Cache-Control it
+# passes on to `max-age=14400`. So an answer with a cf-cache-status fails only
+# on a HIT, STALE or UPDATING, and one without, such as the origin's own,
+# fails without a `no-cache` directive. The second request goes out only after
+# the first answer passes this caching check, whatever its status, and must
+# answer 200.
 if [ "$code" = late ]; then
   late '/service-worker.js caching'
 else
-  cc="$(fields cache-control | joined)"
-  cf="$(fields cf-cache-status | joined)"
-  directives="$(fields cache-control | sed -E 's/"([^"\\]|\\.)*"//g; s/".*//' | items |
-    tr '[:upper:]' '[:lower:]')"
-  statuses="$(fields cf-cache-status | items | tr '[:lower:]' '[:upper:]')"
-  if [[ $'\n'"$directives"$'\n' != *$'\n'no-cache$'\n'* ]]; then
-    fail "/service-worker.js Cache-Control is '${cc}', expected no-cache"
-  elif [[ $'\n'"$statuses"$'\n' == *$'\n'HIT$'\n'* ]]; then
-    fail "/service-worker.js came from the Cloudflare cache (cf-cache-status: $cf)"
+  worker_caching
+  if [ -n "$why" ]; then
+    fail "/service-worker.js $why"
   else
-    pass "/service-worker.js Cache-Control $cc${cf:+, cf-cache-status $cf}"
+    first="$seen"
+    fetch_retry /service-worker.js
+    if [ "$code" = late ]; then
+      late '/service-worker.js caching, second request'
+    elif [ "$code" != 200 ]; then
+      fail "/service-worker.js second request returned $got, expected 200"
+    else
+      worker_caching
+      if [ -n "$why" ]; then
+        fail "/service-worker.js second request $why"
+      else
+        pass "/service-worker.js $first, then $seen"
+      fi
+    fi
   fi
 fi
 expect /sw.js 404
