@@ -152,6 +152,12 @@ fields() {
     sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' | awk 'NR > 1 { printf ", " } { printf "%s", $0 }'
 }
 
+# items: the comma-separated list on stdin, one item per line, each trimmed of
+# the whitespace around it.
+items() {
+  tr ',' '\n' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//'
+}
+
 # build: the SHA in the version: "<sha>" of SvelteKit's boot script in the
 # page fetched last, or nothing.
 build() {
@@ -378,20 +384,23 @@ expect /service-worker.js 200 '*javascript*'
 # The worker's caching, from the same answer (#826). Sent with no
 # Cache-Control, Cloudflare cached it at the edge, and after a deploy served the
 # previous build's worker, which failed to install. The check joins every
-# Cache-Control field, drops quoted strings (a comma or a name inside one is
-# part of a value), and splits the rest on commas into directives, each
-# trimmed and in lowercase, since directive names ignore case. An answer with
-# no cf-cache-status, such as the origin's own, passes that part.
+# Cache-Control field and drops quoted strings, an unterminated one up to the
+# end: a comma or a name inside one is part of a value. It splits the rest on
+# commas into directives, each trimmed and in lowercase, since directive names
+# ignore case. It reads every cf-cache-status field the same way, in
+# uppercase: one HIT fails. An answer with no cf-cache-status, such as the
+# origin's own, passes that part.
 if [ "$code" = late ]; then
   late '/service-worker.js caching'
 else
   cc="$(fields cache-control)"
   cf="$(fields cf-cache-status)"
-  directives="$(printf '%s' "$cc" | sed -E 's/"([^"\\]|\\.)*"//g' | tr ',' '\n' |
-    sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' | tr '[:upper:]' '[:lower:]')"
+  directives="$(printf '%s' "$cc" | sed -E 's/"([^"\\]|\\.)*"//g; s/".*//' | items |
+    tr '[:upper:]' '[:lower:]')"
+  statuses="$(printf '%s' "$cf" | items | tr '[:lower:]' '[:upper:]')"
   if [[ $'\n'"$directives"$'\n' != *$'\n'no-cache$'\n'* ]]; then
     fail "/service-worker.js Cache-Control is '${cc}', expected no-cache"
-  elif [ "$(printf '%s' "$cf" | tr '[:lower:]' '[:upper:]')" = HIT ]; then
+  elif [[ $'\n'"$statuses"$'\n' == *$'\n'HIT$'\n'* ]]; then
     fail "/service-worker.js came from the Cloudflare cache (cf-cache-status: $cf)"
   else
     pass "/service-worker.js Cache-Control $cc${cf:+, cf-cache-status $cf}"
