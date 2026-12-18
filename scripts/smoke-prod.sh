@@ -420,9 +420,10 @@ expect /service-worker.js 200 '*javascript*'
 # sends `no-cache`. On 2026-12-18 a cache-busted worker URL then answered
 # MISS, then REVALIDATED twice, but the zone rewrites the Cache-Control it
 # passes on to `max-age=14400`. So an answer with a cf-cache-status fails only
-# on a HIT, STALE or UPDATING, and one without, such as the origin's own, fails without a
-# `no-cache` directive. The second request goes out only after the first
-# answer passes this caching check, whatever its status, and must answer 200.
+# on a HIT, STALE or UPDATING, and one without, such as the origin's own,
+# fails without a `no-cache` directive. The second request goes out only after
+# the first answer passes this caching check, whatever its status, and must
+# answer 200.
 if [ "$code" = late ]; then
   late '/service-worker.js caching'
 else
