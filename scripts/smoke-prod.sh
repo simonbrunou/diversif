@@ -368,6 +368,24 @@ expect_page /guide
 expect_page /en
 expect /_app/env.js 200 '*javascript*'
 expect /service-worker.js 200 '*javascript*'
+# The worker's caching, from the same answer (#826). Sent with no
+# Cache-Control, Cloudflare cached it at the edge, and after a deploy served the
+# previous build's worker, which failed to install. Directive names ignore
+# case, so the check reads the header in lowercase.
+if [ "$code" = late ]; then
+  late '/service-worker.js caching'
+else
+  cc="$(header cache-control)"
+  cf="$(header cf-cache-status)"
+  directives="$(printf '%s' "$cc" | tr -d ' \t' | tr '[:upper:]' '[:lower:]')"
+  if [[ ",$directives," != *,no-cache,* ]]; then
+    fail "/service-worker.js Cache-Control is '${cc}', expected no-cache"
+  elif [ "$(printf '%s' "$cf" | tr '[:lower:]' '[:upper:]')" = HIT ]; then
+    fail "/service-worker.js came from the Cloudflare cache (cf-cache-status: $cf)"
+  else
+    pass "/service-worker.js Cache-Control $cc${cf:+, cf-cache-status $cf}"
+  fi
+fi
 expect /sw.js 404
 
 fetch_retry /healthz
