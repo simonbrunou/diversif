@@ -145,6 +145,24 @@ header() {
   grep -i "^$1:" "$TMP/headers" | head -n 1 | cut -d: -f2- | tr -d '\r' | sed 's/^ *//'
 }
 
+# fields <name>: every value of that response header from the last fetch, one
+# per line, each trimmed of the whitespace around it.
+fields() {
+  grep -i "^$1:" "$TMP/headers" | cut -d: -f2- | tr -d '\r' |
+    sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//'
+}
+
+# joined: the lines on stdin joined with ", ", as HTTP combines repeated fields.
+joined() {
+  awk 'NR > 1 { printf ", " } { printf "%s", $0 }'
+}
+
+# items: the comma-separated list on stdin, one item per line, each trimmed of
+# the whitespace around it.
+items() {
+  tr ',' '\n' | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//'
+}
+
 # build: the SHA in the version: "<sha>" of SvelteKit's boot script in the
 # page fetched last, or nothing.
 build() {
@@ -368,6 +386,32 @@ expect_page /guide
 expect_page /en
 expect /_app/env.js 200 '*javascript*'
 expect /service-worker.js 200 '*javascript*'
+# The worker's caching, from the same answer (#826). Sent with no
+# Cache-Control, Cloudflare cached it at the edge, and after a deploy served the
+# previous build's worker, which failed to install. The check reads every
+# Cache-Control field and drops its quoted strings, an unterminated one up to
+# the end of its field: a comma or a name inside one is part of a value. It
+# splits the rest on commas into directives, each trimmed and in lowercase,
+# since directive names ignore case. It splits every cf-cache-status field on
+# commas too, with no quote handling, into items in uppercase: one HIT fails.
+# An answer with no cf-cache-status, such as the origin's own, passes that
+# part.
+if [ "$code" = late ]; then
+  late '/service-worker.js caching'
+else
+  cc="$(fields cache-control | joined)"
+  cf="$(fields cf-cache-status | joined)"
+  directives="$(fields cache-control | sed -E 's/"([^"\\]|\\.)*"//g; s/".*//' | items |
+    tr '[:upper:]' '[:lower:]')"
+  statuses="$(fields cf-cache-status | items | tr '[:lower:]' '[:upper:]')"
+  if [[ $'\n'"$directives"$'\n' != *$'\n'no-cache$'\n'* ]]; then
+    fail "/service-worker.js Cache-Control is '${cc}', expected no-cache"
+  elif [[ $'\n'"$statuses"$'\n' == *$'\n'HIT$'\n'* ]]; then
+    fail "/service-worker.js came from the Cloudflare cache (cf-cache-status: $cf)"
+  else
+    pass "/service-worker.js Cache-Control $cc${cf:+, cf-cache-status $cf}"
+  fi
+fi
 expect /sw.js 404
 
 fetch_retry /healthz

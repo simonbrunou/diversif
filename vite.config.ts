@@ -141,7 +141,8 @@ export default defineConfig({
       // adapter-node default output is ./build; keep it explicit so the
       // Docker entrypoint's `bun ./build/index.js` path is unambiguous.
       // nodeAdapter() keeps the client source maps out of adapter-node's asset
-      // table: see scripts/node-adapter.ts.
+      // table and sends Cache-Control: no-cache on the service worker: see
+      // scripts/node-adapter.ts.
       adapter: nodeAdapter({ out: 'build' }),
       // See BUILD_ORIGIN above.
       //

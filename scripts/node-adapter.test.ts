@@ -4,7 +4,8 @@
 // hook does after the adapter, and serves the asset table adapt() wrote with
 // adapter-node's own static middleware. A request that misses the table gets
 // the stand-in 404 below, where the app would hand it to SvelteKit. With the
-// bare adapter, each deleted map's URL answers 200 from the table.
+// bare adapter, each deleted map's URL answers 200 from the table, and the
+// service worker answers with no Cache-Control (#826).
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import {
   cpSync,
@@ -114,22 +115,38 @@ afterAll(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-function request(method: 'GET' | 'HEAD', pathname: string) {
-  return new Promise<{ status: number; type: string | undefined; body: string }>(
+function send(method: 'GET' | 'HEAD', pathname: string, headers: http.OutgoingHttpHeaders = {}) {
+  return new Promise<{ status: number; headers: http.IncomingHttpHeaders; body: string }>(
     (resolve, reject) => {
-      const req = http.request({ host: '127.0.0.1', port, method, path: pathname }, (res) => {
-        let body = '';
-        res.setEncoding('utf8');
-        res.on('data', (part: string) => (body += part));
-        res.on('end', () =>
-          resolve({ status: res.statusCode ?? 0, type: res.headers['content-type'], body })
-        );
-        res.on('error', reject);
-      });
+      const req = http.request(
+        { host: '127.0.0.1', port, method, path: pathname, headers },
+        (res) => {
+          let body = '';
+          res.setEncoding('utf8');
+          res.on('data', (part: string) => (body += part));
+          res.on('end', () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body }));
+          res.on('error', reject);
+        }
+      );
       req.on('error', reject);
       req.end();
     }
   );
+}
+
+async function request(method: 'GET' | 'HEAD', pathname: string) {
+  const { status, headers, body } = await send(method, pathname);
+  return { status, type: headers['content-type'], body };
+}
+
+// The status and Cache-Control of a request, and the etag it answered with.
+async function caching(method: 'GET' | 'HEAD', pathname: string, ifNoneMatch?: string) {
+  const { status, headers } = await send(
+    method,
+    pathname,
+    ifNoneMatch ? { 'if-none-match': ifNoneMatch } : {}
+  );
+  return { status, cacheControl: headers['cache-control'], etag: headers.etag };
 }
 
 describe('nodeAdapter', () => {
@@ -156,6 +173,23 @@ describe('nodeAdapter', () => {
       type: 'text/javascript',
       body: chunkCode
     });
+  });
+
+  it('sends Cache-Control: no-cache on the service worker, and keeps the immutable one on chunks', async () => {
+    // With the bare adapter the worker answers with no Cache-Control, and
+    // Cloudflare then caches it at the edge (#826).
+    const get = await caching('GET', '/service-worker.js');
+    expect(get).toEqual({ status: 200, cacheControl: 'no-cache', etag: expect.any(String) });
+    expect(await caching('HEAD', '/service-worker.js')).toEqual(get);
+    // A browser revalidates with the etag, and the 304 keeps the header.
+    expect(await caching('GET', '/service-worker.js', get.etag)).toEqual({ ...get, status: 304 });
+    for (const file of [chunk, entry]) {
+      expect(await caching('GET', `/${file}`)).toEqual({
+        status: 200,
+        cacheControl: 'public,max-age=31536000,immutable',
+        etag: expect.any(String)
+      });
+    }
   });
 
   it('keeps the rest of adapter-node, its Vite plugin included', () => {
