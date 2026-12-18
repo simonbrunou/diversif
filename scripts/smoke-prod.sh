@@ -411,15 +411,16 @@ expect_page /guide
 expect_page /en
 expect /_app/env.js 200 '*javascript*'
 expect /service-worker.js 200 '*javascript*'
-# The worker's caching (#826): that answer, then a second request, since an
-# edge that stored the first answer serves the second as a HIT. Sent with no
+# The worker's caching (#826): that answer, then a second request, which can
+# come back a HIT when the edge stored the first answer. Sent with no
 # Cache-Control, Cloudflare cached the worker at the edge, and after a deploy
 # served the previous build's worker, which failed to install. The origin now
-# sends `no-cache`, so the edge revalidates it on each request, but the zone
-# rewrites the header it passes on to `max-age=14400`. So an answer with a
-# cf-cache-status fails only on a HIT, and one without, such as the origin's
-# own, fails without a `no-cache` directive. The second request goes out only
-# after a first answer that passes, and must answer 200.
+# sends `no-cache`. On 2026-12-18 a cache-busted worker URL then answered
+# MISS, then REVALIDATED twice, but the zone rewrites the Cache-Control it
+# passes on to `max-age=14400`. So an answer with a cf-cache-status fails only
+# on a HIT, and one without, such as the origin's own, fails without a
+# `no-cache` directive. The second request goes out only after the first
+# answer passes this caching check, whatever its status, and must answer 200.
 if [ "$code" = late ]; then
   late '/service-worker.js caching'
 else
