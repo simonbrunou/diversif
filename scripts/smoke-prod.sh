@@ -145,6 +145,13 @@ header() {
   grep -i "^$1:" "$TMP/headers" | head -n 1 | cut -d: -f2- | tr -d '\r' | sed 's/^ *//'
 }
 
+# fields <name>: every value of that response header from the last fetch, each
+# trimmed of the whitespace around it, joined with ", " as HTTP combines them.
+fields() {
+  grep -i "^$1:" "$TMP/headers" | cut -d: -f2- | tr -d '\r' |
+    sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' | awk 'NR > 1 { printf ", " } { printf "%s", $0 }'
+}
+
 # build: the SHA in the version: "<sha>" of SvelteKit's boot script in the
 # page fetched last, or nothing.
 build() {
@@ -370,15 +377,19 @@ expect /_app/env.js 200 '*javascript*'
 expect /service-worker.js 200 '*javascript*'
 # The worker's caching, from the same answer (#826). Sent with no
 # Cache-Control, Cloudflare cached it at the edge, and after a deploy served the
-# previous build's worker, which failed to install. Directive names ignore
-# case, so the check reads the header in lowercase.
+# previous build's worker, which failed to install. The check joins every
+# Cache-Control field, drops quoted strings (a comma or a name inside one is
+# part of a value), and splits the rest on commas into directives, each
+# trimmed and in lowercase, since directive names ignore case. An answer with
+# no cf-cache-status, such as the origin's own, passes that part.
 if [ "$code" = late ]; then
   late '/service-worker.js caching'
 else
-  cc="$(header cache-control)"
-  cf="$(header cf-cache-status)"
-  directives="$(printf '%s' "$cc" | tr -d ' \t' | tr '[:upper:]' '[:lower:]')"
-  if [[ ",$directives," != *,no-cache,* ]]; then
+  cc="$(fields cache-control)"
+  cf="$(fields cf-cache-status)"
+  directives="$(printf '%s' "$cc" | sed -E 's/"([^"\\]|\\.)*"//g' | tr ',' '\n' |
+    sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' | tr '[:upper:]' '[:lower:]')"
+  if [[ $'\n'"$directives"$'\n' != *$'\n'no-cache$'\n'* ]]; then
     fail "/service-worker.js Cache-Control is '${cc}', expected no-cache"
   elif [ "$(printf '%s' "$cf" | tr '[:lower:]' '[:upper:]')" = HIT ]; then
     fail "/service-worker.js came from the Cloudflare cache (cf-cache-status: $cf)"
