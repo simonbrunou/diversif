@@ -264,7 +264,7 @@ let cwd = process.cwd();
 function git(args: string[], okCodes = [0]): string {
   const r = Bun.spawnSync({ cmd: ['git', ...args], cwd, stdout: 'pipe', stderr: 'pipe' });
   const out = r.stdout.toString();
-  if (okCodes.includes(r.exitCode)) return out;
+  if (r.exitCode !== null && okCodes.includes(r.exitCode)) return out;
   fail(`git ${args.join(' ')} failed: ${r.stderr.toString().trim() || `exit ${r.exitCode}`}`);
 }
 
