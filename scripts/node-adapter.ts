@@ -20,9 +20,9 @@ const ASSETS_LINE = 'export const assets = JSON.parse(';
  * adapter-node, with the client source maps left out of its asset table and
  * `Cache-Control: no-cache` on the service worker.
  *
- * With SENTRY_AUTH_TOKEN set, the build writes hidden source maps, and a
- * `@sentry/sveltekit` deletes every `.map` file once it has uploaded them, from
- * a post `buildApp` hook that runs after the adapter.
+ * With SENTRY_AUTH_TOKEN set, the build writes hidden source maps.
+ * After the adapter runs, the `@sentry/sveltekit` post `buildApp` hook
+ * tries to upload them and deletes them even if the upload fails.
  * adapter-node records each file that `writeClient()` returns, with its size
  * and etag, in the asset table it writes into build/adapter-node.js, and its
  * static middleware answers every path in that table without looking at the
@@ -49,8 +49,16 @@ export function nodeAdapter(options: Parameters<typeof adapter>[0]): Adapter {
       // Every other member, getters such as mimeTypes and the methods that
       // call this.getServerDirectory(), still resolves on the real builder.
       const withoutMaps: Builder = Object.create(builder);
-      withoutMaps.writeClient = (dest) =>
-        builder.writeClient(dest).filter((file) => !file.endsWith('.map'));
+      withoutMaps.writeClient = (dest) => {
+        // Sentry probes the adapter with no builder.root in a temporary
+        // working directory. It saves this path minus /client for the real
+        // build. Drop the workaround once Sentry handles the absolute path
+        // from adapter-node 6.0.8 without keeping the temporary directory (#835).
+        const target = builder.root
+          ? dest
+          : path.relative(process.cwd(), dest).replaceAll(path.sep, '/');
+        return builder.writeClient(target).filter((file) => !file.endsWith('.map'));
+      };
       await inner.adapt(withoutMaps);
       setWorkerCacheControl(
         path.join(options?.out ?? 'build', 'adapter-node.js'),
