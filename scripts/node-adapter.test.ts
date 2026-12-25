@@ -31,6 +31,7 @@ const root = mkdtempSync(path.join(tmpdir(), 'node-adapter-'));
 const clientSource = path.join(root, 'output/client');
 const serverSource = path.join(root, 'output/server');
 const out = path.join(root, 'build');
+let clientDestination: string;
 
 const chunk = '_app/immutable/chunks/a1b2c3.js';
 const entry = '_app/immutable/entry/start.d4e5f6.js';
@@ -58,6 +59,7 @@ const builder = {
   prerendered: { paths: [] },
   mimeTypes: { '.js': 'text/javascript', '.map': 'application/json' },
   writeClient(dest: string) {
+    clientDestination = dest;
     cpSync(clientSource, dest, { recursive: true });
     return readdirSync(clientSource, { recursive: true, withFileTypes: true })
       .filter((dirent) => dirent.isFile())
@@ -83,7 +85,7 @@ let port = 0;
 let mapsOnDiskAfterAdapt: boolean[] = [];
 
 beforeAll(async () => {
-  await nodeAdapter({ out }).adapt(builder);
+  await nodeAdapter({ out }).adapt({ ...builder, root });
   const maps = Object.keys(clientFiles).filter((file) => file.endsWith('.map'));
   mapsOnDiskAfterAdapt = maps.map((file) => existsSync(path.join(out, 'client', file)));
   // The Sentry hook's delete, after the adapter (sourcemaps.delete).
@@ -150,6 +152,33 @@ async function caching(method: 'GET' | 'HEAD', pathname: string, ifNoneMatch?: s
 }
 
 describe('nodeAdapter', () => {
+  it('keeps the absolute client path when SvelteKit provides the project root', () => {
+    expect(clientDestination).toBe(path.join(out, 'client'));
+  });
+
+  it('gives the Sentry probe a client path relative to its temporary directory', async () => {
+    const probe = mkdtempSync(path.join(root, 'sentry-'));
+    const cwd = process.cwd();
+    const stop = new Error('Sentry stops after it learns the client path');
+    let clientPath = '';
+    let result;
+    try {
+      process.chdir(probe);
+      result = nodeAdapter({ out: 'build' }).adapt({
+        ...builder,
+        writeClient(dest) {
+          clientPath = dest;
+          throw stop;
+        }
+      });
+    } finally {
+      process.chdir(cwd);
+    }
+
+    expect(await Promise.resolve(result).catch((error: unknown) => error)).toBe(stop);
+    expect(clientPath).toBe('build/client');
+  });
+
   it('copies every source map into the output, where the Sentry upload reads it', () => {
     expect(mapsOnDiskAfterAdapt).toEqual([true, true, true]);
   });
