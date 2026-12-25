@@ -43,15 +43,18 @@
     }
   ],
 
-  "duplicates": {
+  "duplication": {
     // Hide pair-only clones; focus on widespread copy-paste worth refactoring.
-    "minOccurrences": 3
+    "minOccurrences": 3,
+    "mode": "exact",
+    "ignoreSymlinks": false,
+    "tests": { "ignore": false },
+    "ignore": ["**/*.test.*", "**/*.spec.*", "**/__tests__/**", "**/__mocks__/**"]
   },
 
   "health": {
-    // Cyclomatic + cognitive are the ENFORCED complexity gates (fallow defaults).
-    // New code must come in under these; the audit gate (below) enforces it on
-    // changed files only.
+    // The audit blocks new complexity violations in application code.
+    // In test files it reports them without blocking the change.
     "maxCyclomatic": 20,
     "maxCognitive": 15,
     // CRAP = complexity² · (1−coverage)³ + complexity. Accurate CRAP needs
@@ -101,7 +104,24 @@
     "gate": "new-only"
   },
 
+  // Keep the project’s v3 rule levels when upgrading to Fallow 4.
   "rules": {
-    "unused-dependencies": "warn"
+    "unused-dependency": "warn",
+    "unused-enum-member": "error",
+    "unused-class-member": "error",
+    "high-cyclomatic-complexity": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "long-file": "error",
+    "unresolved-import": "error",
+    "duplicate-export": "error",
+    "unresolved-catalog-reference": "error",
+    "misconfigured-dependency-override": "error",
+    "route-collision": "error",
+    "dynamic-segment-name-conflict": "error"
+  },
+
+  "security": {
+    "candidates": ["security-sinks", "server-leaks"]
   }
 }

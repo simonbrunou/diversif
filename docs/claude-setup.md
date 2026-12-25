@@ -53,8 +53,8 @@ it, Claude Code installs them, along with the MCP servers those plugins bundle.
   skills the setup script installs):
   - `.claude/skills/create-migration/` — create a Drizzle schema migration: generate
     it from `schema.ts`, review the SQL, apply it and verify the backup.
-  - `.claude/skills/fallow/` — fallow codebase analysis: unused code, duplication,
-    circular dependencies, complexity, architecture boundaries.
+  - `.claude/skills/fallow/` points to the CLI guide that ships with the pinned
+    Fallow package. A frozen Bun install provides the guide and the CLI.
   - `.claude/skills/i18n-add-key/` — add a UI message key to both `messages/en.json`
     and `messages/fr.json`, then check parity.
   - `.claude/skills/pre-launch-check/` — run the release-readiness gate (the checks
