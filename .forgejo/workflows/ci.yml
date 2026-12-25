@@ -73,7 +73,7 @@ jobs:
       - run: bun run paraglide
       - run: bun --bun node_modules/@sveltejs/kit/src/cli.js sync
       - run: bun run knip
-      # The audit only checks the PR diff. Keep the whole-tree gate on
+      # The PR audit attributes findings to changes. Check the whole tree on
       # both PRs and main. Fallow 4 moved cycles to the architecture command.
       - name: Fallow dead-code and architecture (whole repo)
         run: >-
