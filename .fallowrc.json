@@ -43,13 +43,17 @@
     }
   ],
 
-  "duplicates": {
+  "duplication": {
     // Hide pair-only clones; focus on widespread copy-paste worth refactoring.
-    "minOccurrences": 3
+    "minOccurrences": 3,
+    "mode": "exact",
+    "ignoreSymlinks": false,
+    "tests": { "ignore": false },
+    "ignore": ["**/*.test.*", "**/*.spec.*", "**/__tests__/**", "**/__mocks__/**"]
   },
 
   "health": {
-    // Cyclomatic + cognitive are the ENFORCED complexity gates (fallow defaults).
+    // Cyclomatic and cognitive complexity both block new violations.
     // New code must come in under these; the audit gate (below) enforces it on
     // changed files only.
     "maxCyclomatic": 20,
@@ -101,7 +105,24 @@
     "gate": "new-only"
   },
 
+  // Keep the v3 error levels for checks that v4 treats as warnings.
   "rules": {
-    "unused-dependencies": "warn"
+    "unused-dependency": "warn",
+    "unused-enum-member": "error",
+    "unused-class-member": "error",
+    "high-cyclomatic-complexity": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "long-file": "error",
+    "unresolved-import": "error",
+    "duplicate-export": "error",
+    "unresolved-catalog-reference": "error",
+    "misconfigured-dependency-override": "error",
+    "route-collision": "error",
+    "dynamic-segment-name-conflict": "error"
+  },
+
+  "security": {
+    "candidates": ["security-sinks", "server-leaks"]
   }
 }
