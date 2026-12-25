@@ -105,7 +105,7 @@
     "gate": "new-only"
   },
 
-  // Keep the v3 error levels for checks that v4 treats as warnings.
+  // Keep the project’s v3 rule levels when upgrading to Fallow 4.
   "rules": {
     "unused-dependency": "warn",
     "unused-enum-member": "error",
