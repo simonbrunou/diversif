@@ -53,9 +53,8 @@
   },
 
   "health": {
-    // Cyclomatic and cognitive complexity both block new violations.
-    // New code must come in under these; the audit gate (below) enforces it on
-    // changed files only.
+    // The audit blocks new complexity violations in application code.
+    // In test files it reports them without blocking the change.
     "maxCyclomatic": 20,
     "maxCognitive": 15,
     // CRAP = complexity² · (1−coverage)³ + complexity. Accurate CRAP needs
