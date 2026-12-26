@@ -1,5 +1,5 @@
-import { and, eq, ne, sql } from 'drizzle-orm';
-import { foodEntries, foods } from '#lib/server/db/schema.js';
+import { eq } from 'drizzle-orm';
+import { foodEntries, foods, type Food } from '#lib/server/db/schema.js';
 import { ALLERGENS, PRIORITY_INTRODUCTION_ALLERGENS } from '#lib/utils/allergens.js';
 import {
   loadAllergenHistory,
@@ -8,56 +8,37 @@ import {
 import type { Milestones } from '#lib/utils/milestones.js';
 import type { Tx } from './core';
 
-// Milestone measurement for a new repas: a snapshot before the insert (counts
-// and the allergen history), the same reads after it, and the difference as
-// typed Milestones. The URL
-// encoding lives with its decoder in src/lib/utils/milestones.ts.
+type CategoryRow = { category: string | null };
 
-// An aggregate query always returns one row; the fallback only satisfies the type.
-function countOf(rows: { n: number }[]): number {
-  return rows[0]?.n ?? 0;
+// Even an entry whose food is missing or in "autre" rules out a first food.
+// Keep those rows until we count the categories.
+function entryCategories(tx: Tx, childId: number): CategoryRow[] {
+  return tx
+    .selectDistinct({ category: foods.category })
+    .from(foodEntries)
+    .leftJoin(foods, eq(foods.id, foodEntries.foodId))
+    .where(eq(foodEntries.childId, childId))
+    .all();
 }
 
-// Categories covered for a child, excluding the `autre` bucket so this count
-// shares a denominator with the milestone toasts (TRACKED_CATEGORY_COUNT in
-// #lib/utils/categories).
-function countCategoriesCovered(tx: Tx, childId: number): number {
-  return countOf(
-    tx
-      .select({ n: sql<number>`count(distinct ${foods.category})` })
-      .from(foodEntries)
-      .innerJoin(foods, eq(foods.id, foodEntries.foodId))
-      .where(and(eq(foodEntries.childId, childId), ne(foods.category, 'autre')))
-      .limit(1)
-      .all()
-  );
+function countCategoriesCovered(rows: CategoryRow[]): number {
+  const covered = new Set<string>();
+  for (const { category } of rows) {
+    if (category !== null && category !== 'autre') covered.add(category);
+  }
+  return covered.size;
 }
 
 type MilestoneBaseline = {
-  priorEntryCount: number;
-  priorCategoriesCovered: number;
-  priorAllergens: AllergenHistory; // pre-insert
+  priorCategories: CategoryRow[];
+  priorAllergens: AllergenHistory;
 };
 
-// Snapshot pre-insert state so milestones (first food, first allergen(s),
-// all-allergens, category progress) can be detected once the repas rows are
-// inserted. priorAllergens MUST be read here, before any insert in this
-// transaction: reading the history after the insert loop would include the
-// repas's own just-inserted rows, so every "first allergen" would look
-// already-seen and the celebration would never fire.
+// Read the history before the first entry insert so this repas cannot
+// count as a previous exposure to its own allergens.
 export function milestoneBaseline(tx: Tx, childId: number, now: number): MilestoneBaseline {
-  const priorEntryCount = countOf(
-    tx
-      .select({ n: sql<number>`count(*)` })
-      .from(foodEntries)
-      .where(eq(foodEntries.childId, childId))
-      .limit(1)
-      .all()
-  );
-
   return {
-    priorEntryCount,
-    priorCategoriesCovered: countCategoriesCovered(tx, childId),
+    priorCategories: entryCategories(tx, childId),
     priorAllergens: loadAllergenHistory(tx, childId, now)
   };
 }
@@ -78,6 +59,7 @@ export function measureMilestones(
   tx: Tx,
   childId: number,
   baseline: MilestoneBaseline,
+  aliments: readonly Food[],
   now: number
 ): Milestones {
   const before = baseline.priorAllergens;
@@ -90,13 +72,20 @@ export function measureMilestones(
       (id) => isCelebrated(after, id) && !before.isTolerated(id)
     ) ?? null;
 
+  // Use the resolved foods because a reused name keeps its stored category.
+  // Bun can round an unsafe id to a different food id. Read back those entries.
+  const prior = baseline.priorCategories;
+  const current = aliments.every((food) => Number.isSafeInteger(food.id))
+    ? [...prior, ...aliments]
+    : entryCategories(tx, childId);
+
   return {
-    firstFood: baseline.priorEntryCount === 0,
+    firstFood: prior.length === 0,
     firstAllergen,
     allAllergens: allCelebrated(after) && !allCelebrated(before),
     categories: {
-      before: baseline.priorCategoriesCovered,
-      after: countCategoriesCovered(tx, childId)
+      before: countCategoriesCovered(prior),
+      after: countCategoriesCovered(current)
     }
   };
 }

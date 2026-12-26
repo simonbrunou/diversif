@@ -224,9 +224,11 @@ describe('logRepas: field errors', () => {
 describe('logRepas: custom aliments', () => {
   function logCustom(ctx: Parameters<typeof logRepas>[0], name: string, category?: string) {
     const fields = { 'customFood.name': name, givenAt: recently(), reaction: 'ras' };
-    return ok(
+    const logged = ok(
       logRepas(ctx, form(category ? { ...fields, 'customFood.category': category } : fields))
-    ) as { entryIds: number[] };
+    );
+    if (logged.replayed) throw new Error('a fresh key cannot replay');
+    return logged;
   }
 
   function customFoodsOf(childId: number) {
@@ -250,6 +252,26 @@ describe('logRepas: custom aliments', () => {
     const rows = entryRows(child.id);
     expect(customFoodsOf(child.id)).toHaveLength(1);
     expect(rows[0].foodId).toBe(rows[1].foodId);
+  });
+
+  it('uses the saved category when a custom name is reused', async () => {
+    const { ctx, child } = await seedRepasChild();
+    await seedFood({ name: 'Compote', category: 'fruits', customForChildId: child.id });
+    const logged = logCustom(ctx, 'Compote', 'autre');
+    expect(logged.milestones.categories).toEqual({ before: 0, after: 1 });
+  });
+
+  it('keeps coverage consistent across saves when a custom food id rounds', async () => {
+    const { ctx } = await seedRepasChild();
+    // SQLite assigns the next food 2^53 + 1, which rounds to 2^53 in JavaScript.
+    testDb
+      .insert(foods)
+      .values({ id: 2 ** 53, name: 'Plat', category: 'autre', suggestedAgeMonths: 4 })
+      .run();
+
+    const first = logCustom(ctx, 'Compote', 'fruits');
+    const next = logCustom(ctx, 'Purée', 'legumes');
+    expect(first.milestones.categories.after).toBe(next.milestones.categories.before);
   });
 
   it('does not reuse another child’s custom aliment or a catalog aliment of the same name', async () => {
@@ -484,6 +506,50 @@ describe('logRepas: milestones', () => {
     const arachide = await allergenAliment('arachide');
     await logOne(ctx, oeuf.id, 'reaction');
     expect((await logOne(ctx, [oeuf.id, arachide.id])).firstAllergen).toBe('arachide');
+  });
+
+  it('treats a prior "autre" as an entry even with no categories covered', async () => {
+    const { ctx, carotte } = await seedRepasChild();
+    const autre = await seedFood({ name: 'Plat', category: 'autre' });
+    await logOne(ctx, autre.id);
+    expect(await logOne(ctx, carotte.id)).toMatchObject({
+      firstFood: false,
+      categories: { before: 0, after: 1 }
+    });
+  });
+
+  it('skips the first food milestone even when a prior entry has lost its food', async () => {
+    const { ctx, carotte } = await seedRepasChild();
+    await logOne(ctx, carotte.id);
+    testDb.run(sql`PRAGMA foreign_keys = OFF`);
+    try {
+      testDb.run(sql`UPDATE food_entries SET food_id = -1 WHERE child_id = ${ctx.childId}`);
+    } finally {
+      testDb.run(sql`PRAGMA foreign_keys = ON`);
+    }
+
+    expect(await logOne(ctx, carotte.id)).toMatchObject({
+      firstFood: false,
+      categories: { before: 0, after: 1 }
+    });
+  });
+
+  it('counts a category once across prior entries and the new repas', async () => {
+    const { ctx, carotte } = await seedRepasChild();
+    const courge = await seedFood({ name: 'Courge', category: 'legumes' });
+    const pomme = await seedFood({ name: 'Pomme', category: 'fruits' });
+    const poire = await seedFood({ name: 'Poire', category: 'fruits' });
+    await logOne(ctx, carotte.id);
+    const meal = await logOne(ctx, [courge.id, pomme.id, poire.id]);
+    expect(meal.categories).toEqual({ before: 1, after: 2 });
+  });
+
+  it('includes empty and unknown category strings in coverage', async () => {
+    const { ctx, carotte } = await seedRepasChild();
+    const empty = await seedFood({ name: 'Plat', category: '' });
+    const unknown = await seedFood({ name: 'Soupe', category: 'ancienne' });
+    expect((await logOne(ctx, [empty.id, unknown.id])).categories).toEqual({ before: 0, after: 2 });
+    expect((await logOne(ctx, carotte.id)).categories).toEqual({ before: 2, after: 3 });
   });
 
   it('reports category coverage before and after, excluding "autre"', async () => {
