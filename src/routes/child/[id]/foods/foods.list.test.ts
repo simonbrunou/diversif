@@ -140,13 +140,28 @@ describe('child/[id]/foods load', () => {
     if (r.kind === 'error') expect(r.status).toBe(403);
   });
 
-  it('returns all entries when no filter', async () => {
+  it('excludes sibling entries from the unfiltered food cards and counts', async () => {
     const ctx = await setup();
     await ctx.log(ctx.carrot.id, 'ras', 1);
     await ctx.log(ctx.apple.id, 'ras', 2);
+    const sibling = await seedChild({ createdBy: ctx.u.id });
+    await testDb.insert(foodEntries).values({
+      childId: sibling.id,
+      foodId: ctx.apple.id,
+      givenAt: new Date(),
+      reaction: 'reaction',
+      loggedBy: ctx.u.id,
+      createdAt: new Date()
+    });
     const out = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods`));
-    expect(out.entries.length).toBe(2);
+    expect(out.bentoFoods).toMatchObject([
+      { name: 'Carotte', tried: 1, status: 'ras' },
+      { name: 'Pomme', tried: 1, status: 'ras' }
+    ]);
+    expect(out.foodCount).toBe(2);
+    expect(out.categoryCount).toBe(2);
     expect(out.filters).toEqual({ q: '', category: '', reaction: '', repeat: false });
+    expect(out).not.toHaveProperty('entries');
   });
 
   it('filters by category', async () => {
@@ -156,18 +171,22 @@ describe('child/[id]/foods load', () => {
     const out = loadData(
       await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods?category=fruits`)
     );
-    expect(out.entries.length).toBe(1);
-    expect(out.entries[0].foodName).toBe('Pomme');
+    expect(out.bentoFoods.map((f) => f.name)).toEqual(['Pomme']);
+    expect(out.foodCount).toBe(1);
+    expect(out.categoryCount).toBe(1);
+    expect(out.filters.category).toBe('fruits');
   });
 
-  it('filters by reaction', async () => {
+  it('counts only entries matching the reaction filter', async () => {
     const ctx = await setup();
     await ctx.log(ctx.carrot.id, 'ras', 1);
+    await ctx.log(ctx.apple.id, 'reaction', 1);
     await ctx.log(ctx.apple.id, 'inconfort', 2);
     const out = loadData(
       await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods?reaction=inconfort`)
     );
-    expect(out.entries.map((e) => e.foodName)).toEqual(['Pomme']);
+    expect(out.bentoFoods).toMatchObject([{ name: 'Pomme', tried: 1, status: 'inconfort' }]);
+    expect(out.filters.reaction).toBe('inconfort');
   });
 
   it('ignores reaction filter for unknown values', async () => {
@@ -176,7 +195,8 @@ describe('child/[id]/foods load', () => {
     const out = loadData(
       await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods?reaction=bogus`)
     );
-    expect(out.entries.length).toBe(1);
+    expect(out.bentoFoods.map((f) => f.name)).toEqual(['Carotte']);
+    expect(out.filters.reaction).toBe('bogus');
   });
 
   it('filters by text query (q)', async () => {
@@ -184,24 +204,29 @@ describe('child/[id]/foods load', () => {
     await ctx.log(ctx.carrot.id, 'ras', 1);
     await ctx.log(ctx.apple.id, 'ras', 2);
     const out = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods?q=pom`));
-    expect(out.entries.map((e) => e.foodName)).toEqual(['Pomme']);
+    expect(out.bentoFoods.map((f) => f.name)).toEqual(['Pomme']);
+    expect(out.filters.q).toBe('pom');
   });
 
-  it('repeat=1 with no candidates returns empty', async () => {
+  it('repeat=1 keeps the filters and returns no cards when no food qualifies', async () => {
     const ctx = await setup();
-    const out = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods?repeat=1`));
-    expect(out.entries).toEqual([]);
-    expect(out.filters.repeat).toBe(true);
+    const url = `http://localhost/child/${ctx.c.id}/foods?repeat=1&q=pom&category=fruits&reaction=ras`;
+    const out = loadData(await loadFor(ctx, url));
+    expect(out.bentoFoods).toEqual([]);
+    expect(out.foodCount).toBe(0);
+    expect(out.categoryCount).toBe(0);
+    expect(out.filters).toEqual({ q: 'pom', category: 'fruits', reaction: 'ras', repeat: true });
+    expect(out).not.toHaveProperty('entries');
   });
 
-  it('repeat=1 includes only foods given <=2 times, every time RAS', async () => {
+  it('repeat=1 keeps a food given once and excludes one given three times', async () => {
     const ctx = await setup();
     await ctx.log(ctx.carrot.id, 'ras', 1);
     await ctx.log(ctx.apple.id, 'ras', 1);
     await ctx.log(ctx.apple.id, 'ras', 2);
     await ctx.log(ctx.apple.id, 'ras', 3);
     const out = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods?repeat=1`));
-    expect(out.entries.map((e) => e.foodName)).toEqual(['Carotte']);
+    expect(out.bentoFoods.map((f) => [f.name, f.tried])).toEqual([['Carotte', 1]]);
   });
 
   it('repeat=1 keeps a food given twice and leaves out one with inconfort on any entry', async () => {
@@ -211,10 +236,10 @@ describe('child/[id]/foods load', () => {
     await ctx.log(ctx.apple.id, 'ras', 1);
     await ctx.log(ctx.apple.id, 'inconfort', 3);
     const out = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods?repeat=1`));
-    expect(out.entries.map((e) => e.foodName)).toEqual(['Carotte', 'Carotte']);
+    expect(out.bentoFoods.map((f) => [f.name, f.tried])).toEqual([['Carotte', 2]]);
   });
 
-  it('shows "Compte supprimé" for entries whose logger was deleted', async () => {
+  it('counts an entry when loggedBy is null', async () => {
     const ctx = await setup();
     await testDb.insert(foodEntries).values({
       childId: ctx.c.id,
@@ -226,11 +251,10 @@ describe('child/[id]/foods load', () => {
       createdAt: new Date()
     });
     const out = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods`));
-    expect(out.entries).toHaveLength(1);
-    expect(out.entries[0].loggedByName).toBe('Compte supprimé');
+    expect(out.bentoFoods).toMatchObject([{ name: 'Carotte', tried: 1 }]);
   });
 
-  it('finds a food older than the 200 most recent entries and counts it unbounded', async () => {
+  it('finds and counts a food even after 205 newer entries', async () => {
     const ctx = await setup();
     const [epinard] = await testDb
       .insert(foods)
@@ -245,26 +269,23 @@ describe('child/[id]/foods load', () => {
         customForChildId: null
       })
       .returning();
-    // The épinard entry is the oldest of all: 205 more-recent carrot entries
-    // push it out of any "200 most recent" window.
     await ctx.log(epinard.id, 'ras', 300);
     for (let i = 0; i < 205; i++) {
       await ctx.log(ctx.carrot.id, 'ras', i);
     }
 
-    // Accent/case-insensitive search (matches #lib/utils/search's normalize())
-    // must still find it despite it being outside the top-200-by-recency
-    // window.
     const searched = loadData(
       await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods?q=epinard`)
     );
-    expect(searched.entries.map((e) => e.foodName)).toEqual(['Épinard']);
+    expect(searched.bentoFoods.map((f) => f.name)).toEqual(['Épinard']);
+    expect(searched.foodCount).toBe(1);
 
-    // foodCount/categoryCount must reflect the full unbounded history, not
-    // just the capped rendered-entries window.
     const all = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods`));
+    expect(all.bentoFoods).toMatchObject([
+      { name: 'Carotte', tried: 205 },
+      { name: 'Épinard', tried: 1 }
+    ]);
     expect(all.foodCount).toBe(2); // Carotte + Épinard
     expect(all.categoryCount).toBe(1); // both are 'legumes'
-    expect(all.entries.length).toBe(200); // rendered list still capped
   });
 });

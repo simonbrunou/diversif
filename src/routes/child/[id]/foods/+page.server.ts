@@ -1,8 +1,7 @@
 import { db } from '#lib/server/db/index.js';
-import { foodEntries, foods, users } from '#lib/server/db/schema.js';
+import { foodEntries, foods } from '#lib/server/db/schema.js';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { requireChildContext } from '#lib/server/guards.js';
-import { toEpochMs } from '#lib/utils/dates.js';
 import { parisDayOf, thisWeek, utcMidnightOf } from '#lib/utils/civil-calendar.js';
 import { REACTION_RANK } from '#lib/utils/reaction-values.js';
 import {
@@ -10,7 +9,6 @@ import {
   type AllergenHistory
 } from '#lib/server/guidance/allergen-history.js';
 import { loadChildHistory, type ChildHistory } from '#lib/server/guidance/child-history.js';
-import * as m from '#lib/paraglide/messages.js';
 import type { TextureKey } from '#lib/utils/textures.js';
 import type { PageServerLoad } from './$types';
 
@@ -82,12 +80,9 @@ function buildFoodFilters(childId: number, category: string, reaction: string) {
   return conditions;
 }
 
-// Collapse the entry rows into one card per food (tried count + worst reaction),
-// sorted alphabetically. Rows are ordered DESC givenAt, so the first occurrence
-// of each foodId is the most recent entry : capture its id as `lastEntryId` so
-// non-RAS food cards can link to the reaction-detail page.
-// Note: when a `?reaction=` filter is active, `lastEntryId` and `lastTexture`
-// reflect the most recent entry within the filter, not the absolute latest.
+// The newest matching entry supplies lastEntryId and lastTexture. For equal
+// times the higher entry id comes first. The stable name sort keeps this
+// order for distinct foods with the same name.
 function aggregateBentoFoods(rows: BentoSourceRow[]): BentoFood[] {
   const foodMap = new Map<number, BentoFood>();
   for (const r of rows) {
@@ -136,12 +131,6 @@ async function loadTiles(
   return { texturesTried, bentoAllergens: allergens.statuses, weeklyEntries };
 }
 
-// Rendered per-entry history list is capped for page weight; the search
-// filter, bento food/category aggregation, and their counts are computed
-// from the *unbounded* row set (see load()) so a food logged earlier than
-// this window is still found and counted correctly.
-const MAX_RENDERED_ENTRIES = 200;
-
 export const load = (async ({ params, url, locals }) => {
   const { childId } = requireChildContext(locals, params);
 
@@ -162,7 +151,6 @@ export const load = (async ({ params, url, locals }) => {
     const ids = history.repeatCandidates.map((c) => c.foodId);
     if (ids.length === 0) {
       return {
-        entries: [],
         filters: { q, category, reaction, repeat },
         bentoFoods: [],
         foodCount: 0,
@@ -173,34 +161,21 @@ export const load = (async ({ params, url, locals }) => {
     conditions.push(inArray(foodEntries.foodId, ids));
   }
 
-  // Unbounded on purpose: the LIMIT used to sit here, before the `q` text
-  // filter ran in JS, so a food logged earlier than the 200 most recent
-  // entries could never match a search and never counted toward
-  // foodCount/categoryCount. SQLite's LIKE/LOWER can't reproduce
-  // normalize()'s NFD diacritic-folding (no ICU/unicode61 collation
-  // available in bun:sqlite), so the `q` filter stays in JS — it just now
-  // runs over every matching row for this child instead of a truncated
-  // window. Row count is bounded by one child's total entry history
-  // (childId is indexed), not the whole table.
+  // Keep the full matching history for search and counts. The text filter
+  // runs in JS because normalize() folds accents that SQLite's LIKE preserves.
   let rows = await db
     .select({
       id: foodEntries.id,
-      givenAt: foodEntries.givenAt,
       reaction: foodEntries.reaction,
       texture: foodEntries.texture,
-      notes: foodEntries.notes,
       foodId: foods.id,
       foodName: foods.name,
-      category: foods.category,
-      allergenType: foods.allergenType,
-      isCustom: foods.isCustom,
-      loggedByName: users.displayName
+      category: foods.category
     })
     .from(foodEntries)
     .innerJoin(foods, eq(foods.id, foodEntries.foodId))
-    .leftJoin(users, eq(users.id, foodEntries.loggedBy))
     .where(and(...conditions))
-    .orderBy(desc(foodEntries.givenAt));
+    .orderBy(desc(foodEntries.givenAt), desc(foodEntries.id));
 
   if (q) {
     const { normalize } = await import('#lib/utils/search.js');
@@ -213,11 +188,6 @@ export const load = (async ({ params, url, locals }) => {
   const categoryCount = new Set(bentoFoods.map((f) => f.category)).size;
 
   return {
-    entries: rows.slice(0, MAX_RENDERED_ENTRIES).map((r) => ({
-      ...r,
-      loggedByName: r.loggedByName ?? m.entryLoggedByDeletedAccount(),
-      givenAt: toEpochMs(r.givenAt as Date | number | string)
-    })),
     filters: { q, category, reaction, repeat },
     bentoFoods,
     foodCount,

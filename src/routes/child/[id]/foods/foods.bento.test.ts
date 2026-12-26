@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, mock, setSystemTime } from 'bun:test';
 import { testDb, resetTestDb } from '../../../../test/db';
+import { seedFood } from '../../../../test/repas';
 import {
   makeRouteEvent,
   safeUser,
@@ -191,9 +192,31 @@ describe('child/[id]/foods load', () => {
     expect(carrotEntry!.lastEntryId).not.toBe(older.id);
   });
 
-  it('bentoFoods lastEntryId is null for foods with no entries', async () => {
-    // No entries seeded : bentoFoods should be empty but the field definition
-    // allows null; verify the loader doesn't crash on an empty result set.
+  it('uses the higher entry id first when times and food names match', async () => {
+    const ctx = await setup();
+    const custom = await seedFood({ name: ctx.carrot.name, customForChildId: ctx.c.id });
+    const entry = {
+      childId: ctx.c.id,
+      givenAt: new Date('2026-05-03T10:00:00Z'),
+      reaction: 'ras' as const,
+      loggedBy: ctx.u.id,
+      createdAt: new Date()
+    };
+    await testDb.insert(foodEntries).values([
+      { ...entry, id: 9, foodId: ctx.carrot.id, texture: 'lisse' },
+      { ...entry, id: 10, foodId: ctx.carrot.id, texture: 'ecrasee' },
+      { ...entry, id: 11, foodId: custom.id },
+      { ...entry, id: 12, foodId: ctx.carrot.id, givenAt: new Date('2026-05-01T10:00:00Z') }
+    ]);
+
+    const out = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods`));
+    expect(out.bentoFoods).toMatchObject([
+      { id: custom.id, lastEntryId: 11, lastTexture: null },
+      { id: ctx.carrot.id, lastEntryId: 10, lastTexture: 'ecrasee' }
+    ]);
+  });
+
+  it('returns no food cards when the child has no entries', async () => {
     const ctx = await setup();
     const out = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods`));
     if (!('bentoFoods' in out)) throw new Error('expected bentoFoods in load result');
@@ -338,11 +361,7 @@ describe('child/[id]/foods load', () => {
     expect(out.texturesTried).toBe(0);
   });
 
-  it('repeat=1 early-return branch still emits bentoAllergens + weeklyEntries', async () => {
-    // Seed an entry that satisfies the allergen/weekly queries but make the
-    // repeat candidate query return zero : by recording 3 entries for the
-    // only food, the RAS-only / n-<=2 predicate excludes it, forcing the
-    // ids.length === 0 branch. The new fields must still populate.
+  it('repeat=1 keeps allergen and weekly counts when no food qualifies', async () => {
     const ctx = await setup();
     const [milk] = await testDb
       .insert(foods)
@@ -387,7 +406,7 @@ describe('child/[id]/foods load', () => {
       }
     ]);
     const out = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods?repeat=1`));
-    expect(out.entries).toEqual([]);
+    expect(out.bentoFoods).toEqual([]);
     if (!('bentoAllergens' in out))
       throw new Error('expected bentoAllergens in repeat-empty branch');
     if (!('weeklyEntries' in out)) throw new Error('expected weeklyEntries in repeat-empty branch');
