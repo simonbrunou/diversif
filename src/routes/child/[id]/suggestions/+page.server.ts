@@ -16,24 +16,22 @@ export const load = (async ({ params, parent, locals }) => {
 
   if (months < 4) return { ageMonths: months, priorityAllergens: [], others: [] };
 
-  const introducedIds = (
-    await db
-      .selectDistinct({ id: foodEntries.foodId })
-      .from(foodEntries)
-      .where(eq(foodEntries.childId, childId))
-  ).map((r) => r.id);
-
   const allergens = loadAllergenHistory(db, childId, now);
 
-  const conditions = [lte(foods.suggestedAgeMonths, months), eq(foods.isCustom, false)];
-  if (introducedIds.length > 0) {
-    conditions.push(notInArray(foods.id, introducedIds));
-  }
-
+  const introducedFoodIds = db
+    .select({ id: foodEntries.foodId })
+    .from(foodEntries)
+    .where(eq(foodEntries.childId, childId));
   const candidates = await db
     .select()
     .from(foods)
-    .where(and(...conditions))
+    .where(
+      and(
+        lte(foods.suggestedAgeMonths, months),
+        eq(foods.isCustom, false),
+        notInArray(foods.id, introducedFoodIds)
+      )
+    )
     .orderBy(sql`${foods.suggestedAgeMonths} ASC, ${foods.name} ASC`);
 
   // Common allergens not to delay are grouped first, with the foods that would

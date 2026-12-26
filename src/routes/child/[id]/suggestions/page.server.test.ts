@@ -179,6 +179,24 @@ describe('child/[id]/suggestions load', () => {
     expect(out.priorityAllergens.find((f) => f.id === egg.id)).toBeDefined();
   });
 
+  it('excludes a food logged twice for this child and keeps one logged only for a sibling', async () => {
+    const ctx = await setup();
+    const sibling = await seedChild({ createdBy: ctx.u.id });
+    const carrot = await insertFood({ name: 'Carotte', category: 'legumes', age: 4 });
+    const apple = await insertFood({ name: 'Pomme', category: 'fruits', age: 4 });
+    const now = new Date();
+    const entry = { givenAt: now, createdAt: now, loggedBy: ctx.u.id, reaction: 'ras' } as const;
+    const carrotEntry = { ...entry, childId: ctx.c.id, foodId: carrot.id };
+    await testDb
+      .insert(foodEntries)
+      .values([carrotEntry, carrotEntry, { ...entry, childId: sibling.id, foodId: apple.id }]);
+
+    const out = loadData(await loadFor(ctx));
+
+    expect(out.priorityAllergens).toEqual([]);
+    expect(out.others.map((food) => food.id)).toEqual([apple.id]);
+  });
+
   it('does not count allergenic fats as introduction foods', async () => {
     const ctx = await setup();
     const butter = await insertFood({
