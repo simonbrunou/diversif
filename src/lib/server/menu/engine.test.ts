@@ -95,7 +95,7 @@ test('NaN does not select the milk-only menu', () => {
   expect(milkOnlyMenu(Number.NaN)).toBeNull();
 });
 
-test.each([4, 5])('a %i-month-old gets a single food', (ageMonths) => {
+test.each([4, 5])('a %i-month-old gets one meal item', (ageMonths) => {
   const menu = buildMenu(baseInput({ ageMonths }));
   expect(menu.meals.flatMap((mo) => mo.items)).toHaveLength(1);
 });
