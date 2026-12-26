@@ -105,17 +105,18 @@ export const ALLOWED: Allowed[] = [
   },
   {
     file: CI,
-    path: '.jobs.fallow-audit.if',
-    value: "github.event_name == 'pull_request'",
+    path: '.jobs.boundaries.steps[name=Fallow audit].if',
+    value:
+      "github.event_name == 'pull_request' && !cancelled() && steps.generate.outcome == 'success'",
     kind: 'pr-only',
     why: 'Fallow audits the diff from the base branch, so it runs only on a PR'
   },
   {
     file: CI,
-    path: '.jobs.fallow-audit.steps[name=Fallow audit].env.FALLOW_AUDIT_BASE',
+    path: '.jobs.boundaries.steps[name=Fallow audit].env.FALLOW_AUDIT_BASE',
     value: 'origin/${{ github.base_ref }}',
     kind: 'pr-only',
-    why: 'inside the PR-only fallow-audit job'
+    why: 'the PR-only audit step compares the changes with the target branch'
   },
   {
     file: CI,

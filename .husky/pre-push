@@ -46,7 +46,7 @@ log "typecheck (svelte-check + tsc)"
 bun run check
 ok "typecheck passed"
 
-# CI's `Fallow audit` job, run the same way (pinned devDependency, diffed
+# CI's `Fallow audit` step, run the same way (pinned devDependency, diffed
 # from the merge-base with origin/main), so a dead export or a complexity rise
 # fails here in seconds instead of in CI. `check` above has already generated
 # the paraglide messages and $types it reads. Without FALLOW_AUDIT_BASE,
