@@ -261,17 +261,26 @@ describe('logRepas: custom aliments', () => {
     expect(logged.milestones.categories).toEqual({ before: 0, after: 1 });
   });
 
-  it('keeps coverage consistent across saves when a custom food id rounds', async () => {
+  it('uses the stored food’s category and allergen when a custom food id rounds', async () => {
     const { ctx } = await seedRepasChild();
     // SQLite assigns the next food 2^53 + 1, which rounds to 2^53 in JavaScript.
     testDb
       .insert(foods)
-      .values({ id: 2 ** 53, name: 'Plat', category: 'autre', suggestedAgeMonths: 4 })
+      .values({
+        id: 2 ** 53,
+        name: 'Plat',
+        category: 'autre',
+        allergenType: 'oeuf',
+        suggestedAgeMonths: 4
+      })
       .run();
 
     const first = logCustom(ctx, 'Compote', 'fruits');
-    const next = logCustom(ctx, 'Purée', 'legumes');
-    expect(first.milestones.categories.after).toBe(next.milestones.categories.before);
+    const next = logCustom(ctx, 'Compote', 'fruits');
+    expect(first.milestones.categories.after).toBe(0);
+    expect(next.milestones.categories.before).toBe(first.milestones.categories.after);
+    expect(first.milestones.firstAllergen).toBe('oeuf');
+    expect(next.milestones.firstAllergen).toBeNull();
   });
 
   it('does not reuse another child’s custom aliment or a catalog aliment of the same name', async () => {
@@ -295,6 +304,25 @@ describe('logRepas: custom aliments', () => {
     const rows = entryRows(child.id);
     expect(rows).toHaveLength(2);
     expect(rows[0].mealId).toBe(rows[1].mealId);
+  });
+
+  it('celebrates a reused custom aliment’s allergen after an untagged ingredient', async () => {
+    const { ctx, child, carotte } = await seedRepasChild();
+    await seedFood({
+      name: 'Omelette',
+      category: 'allergenes',
+      allergenType: 'oeuf',
+      customForChildId: child.id
+    });
+    const fields = {
+      foodId: carotte.id,
+      'customFood.name': 'Omelette',
+      givenAt: recently(),
+      reaction: 'ras'
+    };
+    expect(ok(logRepas(ctx, form(fields)))).toMatchObject({
+      milestones: { firstAllergen: 'oeuf' }
+    });
   });
 
   it('rolls the custom aliment back when the repas is refused or its insert fails', async () => {
