@@ -18,8 +18,8 @@ import {
   type PriorityAllergenId
 } from '#lib/utils/allergens.js';
 
-// Both the bare db handle and a transaction handle: the log action reads the
-// history before and after its insert inside one synchronous transaction.
+// The log action reads the history before inserting entries and may read it
+// again in the same synchronous transaction. Other callers use the bare db.
 type Executor =
   | BunSQLiteDatabase<typeof schema>
   | SQLiteTransaction<'sync', void, typeof schema, ExtractTablesWithRelations<typeof schema>>;

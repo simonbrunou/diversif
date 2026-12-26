@@ -62,8 +62,15 @@ export function measureMilestones(
   aliments: readonly Food[],
   now: number
 ): Milestones {
+  // Bun can round an unsafe id to a different food id. In that case read
+  // both the allergen tags and the categories back from the stored entries.
+  const safeIds = aliments.every((food) => Number.isSafeInteger(food.id));
   const before = baseline.priorAllergens;
-  const after = loadAllergenHistory(tx, childId, now); // post-insert
+  // The history query excludes foods with a null allergen tag.
+  const after =
+    safeIds && aliments.every((food) => food.allergenType === null)
+      ? before
+      : loadAllergenHistory(tx, childId, now);
   // Celebrate only allergens for which the app actually recommends prompt
   // introduction; the wider 12-item EU tracking list includes soja and
   // allergens with no preventive introduction calendar.
@@ -73,11 +80,8 @@ export function measureMilestones(
     ) ?? null;
 
   // Use the resolved foods because a reused name keeps its stored category.
-  // Bun can round an unsafe id to a different food id. Read back those entries.
   const prior = baseline.priorCategories;
-  const current = aliments.every((food) => Number.isSafeInteger(food.id))
-    ? [...prior, ...aliments]
-    : entryCategories(tx, childId);
+  const current = safeIds ? [...prior, ...aliments] : entryCategories(tx, childId);
 
   return {
     firstFood: prior.length === 0,
