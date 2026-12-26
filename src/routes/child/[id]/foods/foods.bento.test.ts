@@ -361,7 +361,32 @@ describe('child/[id]/foods load', () => {
     expect(out.texturesTried).toBe(0);
   });
 
-  it('repeat=1 keeps allergen and weekly counts when no food qualifies', async () => {
+  it.each(['q=car', 'q=car&reaction=bogus', 'category=legumes', 'reaction=ras', 'repeat=1'])(
+    "texturesTried counts all of the child's textures even when %s hides a food",
+    async (query) => {
+      const ctx = await setup();
+      const sibling = await seedChild({ createdBy: ctx.u.id });
+      const entry = {
+        childId: ctx.c.id,
+        foodId: ctx.carrot.id,
+        givenAt: new Date(),
+        reaction: 'ras' as const,
+        loggedBy: ctx.u.id,
+        createdAt: new Date()
+      };
+      await testDb.insert(foodEntries).values([
+        { ...entry, texture: 'lisse' },
+        { ...entry, foodId: ctx.apple.id, reaction: 'inconfort', texture: 'ecrasee' },
+        { ...entry, childId: sibling.id, texture: 'finger' }
+      ]);
+
+      const out = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods?${query}`));
+      expect(out.bentoFoods.map((food) => food.name)).toEqual(['Carotte']);
+      expect(out.texturesTried).toBe(2);
+    }
+  );
+
+  it('repeat=1 keeps allergen, texture and weekly counts when no food qualifies', async () => {
     const ctx = await setup();
     const [milk] = await testDb
       .insert(foods)
@@ -382,6 +407,7 @@ describe('child/[id]/foods load', () => {
         foodId: milk.id,
         givenAt: new Date(Date.now() - 1 * 86400_000),
         reaction: 'ras',
+        texture: 'lisse',
         notes: null,
         loggedBy: ctx.u.id,
         createdAt: new Date()
@@ -407,6 +433,7 @@ describe('child/[id]/foods load', () => {
     ]);
     const out = loadData(await loadFor(ctx, `http://localhost/child/${ctx.c.id}/foods?repeat=1`));
     expect(out.bentoFoods).toEqual([]);
+    expect(out.texturesTried).toBe(1);
     if (!('bentoAllergens' in out))
       throw new Error('expected bentoAllergens in repeat-empty branch');
     if (!('weeklyEntries' in out)) throw new Error('expected weeklyEntries in repeat-empty branch');
