@@ -99,11 +99,16 @@ const startWall = Date.now();
 const children = new Set<Bun.Subprocess>();
 let interrupted = 0;
 
-function stop(code: number): void {
-  interrupted = code;
+function killChildren(): void {
   for (const child of children) {
     if (child.exitCode == null && child.signalCode == null) child.kill('SIGKILL');
   }
+}
+
+function stop(code: number): void {
+  interrupted = code;
+  process.exitCode = code;
+  killChildren();
 }
 
 process.once('SIGINT', () => stop(130));
@@ -126,16 +131,22 @@ async function runFile(file: string) {
   return { file, out: stdout + stderr, exitCode, signal: child.signalCode };
 }
 
-async function runBatch(batch: string[]) {
+async function runBatch(batch: string[], start: number): Promise<void> {
+  const pending = batch.map(runFile);
   try {
-    return await Promise.all(batch.map(runFile));
+    await Promise.all(pending);
   } catch (error) {
-    // If the second launch fails, reap the first child before we exit.
-    stop(1);
+    // If a launch or a read fails, stop and reap the remaining children.
+    killChildren();
     await Promise.allSettled(Array.from(children, (child) => child.exited));
     throw error;
   } finally {
     children.clear();
+    // A sibling can fail before cancellation or a broken pipe ends this batch.
+    const results = await Promise.allSettled(pending);
+    results.forEach((result, offset) => {
+      if (result.status === 'fulfilled') reportFile(start + offset, result.value);
+    });
   }
 }
 
@@ -166,7 +177,7 @@ function failureReason(result: FileResult, counts: ReturnType<typeof testCounts>
   const { parsedNothing, pass, fail, skip } = counts;
   if (signal != null) return `runner: bun stopped by ${signal}`;
   if (parsedNothing) return "runner: couldn't parse bun test output";
-  // Keep the existing rule for a nonzero exit with passing counts.
+  // Trust passing counts even on a nonzero exit so warnings can stay advisory.
   if (exitCode !== 0 && pass + fail + skip === 0) {
     return `runner: bun exited ${exitCode} with no parsed counts`;
   }
@@ -200,9 +211,10 @@ function reportFile(i: number, result: FileResult): void {
 // Finish each pair before writing a failure dump to a potentially slow reader.
 const width = ci && args.length === 0 ? 2 : 1;
 for (let i = 0; i < files.length; i += width) {
-  const results = await runBatch(files.slice(i, i + width));
+  await runBatch(files.slice(i, i + width), i);
+  // Let Bun deliver signals queued while we wrote the last batch of results.
+  await new Promise<void>((resolve) => setImmediate(resolve));
   if (interrupted) process.exit(interrupted);
-  results.forEach((result, offset) => reportFile(i + offset, result));
 }
 
 const elapsedSec = ((Date.now() - startWall) / 1000).toFixed(1);
