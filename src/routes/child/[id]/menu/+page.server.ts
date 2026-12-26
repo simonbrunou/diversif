@@ -6,7 +6,7 @@ import { REACTION_RANK } from '#lib/utils/reaction-values.js';
 import { parseDietExclusions } from '#lib/utils/diet.js';
 import { requireChildContext } from '#lib/server/guards.js';
 import { loadAllergenHistory } from '#lib/server/guidance/allergen-history.js';
-import { buildMenu } from '#lib/server/menu/engine.js';
+import { buildMenu, milkOnlyMenu } from '#lib/server/menu/engine.js';
 import { parisDayOf, weekdayOf } from '#lib/utils/civil-calendar.js';
 import type { PageServerLoad } from './$types';
 
@@ -16,6 +16,8 @@ export const load = (async ({ params, parent, locals }) => {
   // One instant for the whole page: the age, the allergen history and the day.
   const now = Date.now();
   const ageMonths = ageInMonths(child.birthDate, new Date(now));
+  const milkOnly = milkOnlyMenu(ageMonths);
+  if (milkOnly) return { ageMonths, menu: milkOnly };
 
   const entries = await db
     .select({ foodId: foodEntries.foodId, reaction: foodEntries.reaction })

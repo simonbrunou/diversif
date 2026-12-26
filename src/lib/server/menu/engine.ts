@@ -342,29 +342,37 @@ function applyAllergenFocusAndDedup(base: Menu, input: MenuInput): void {
   dedupMealItems(base, input);
 }
 
-export function buildMenu(input: MenuInput): Menu {
-  const stage = getStageForAgeMonths(input.ageMonths);
-  const quantities = getQuantitiesForStage(stage.id);
-  const base: Menu = {
+function baseMenu(stage: Stage): Menu {
+  return {
     stageId: stage.id,
-    quantities,
+    quantities: getQuantitiesForStage(stage.id),
     textures: stage.textures,
     redFlags: [...stage.redFlags],
     meals: [],
     allergenFocus: null
   };
+}
 
-  // Age branch FIRST (getStageForAgeMonths clamps <4 to '4-6').
-  if (input.ageMonths < 4) return base; // zero solids, milk message only
+// Check the age because the '4-6' stage also covers babies under four months.
+export function milkOnlyMenu(ageMonths: number): Menu | null {
+  return ageMonths < 4 ? baseMenu(getStageForAgeMonths(ageMonths)) : null;
+}
+
+export function buildMenu(input: MenuInput): Menu {
+  const milkOnly = milkOnlyMenu(input.ageMonths);
+  if (milkOnly) return milkOnly;
+
+  const stage = getStageForAgeMonths(input.ageMonths);
+  const base = baseMenu(stage);
 
   // Returns BEFORE the full-day assembly + allergen-focus/dedup pass.
   if (stage.id === '4-6') {
-    base.meals = buildStarterMeal(input, stage, quantities);
+    base.meals = buildStarterMeal(input, stage, base.quantities);
     applyAllergenFocusAndDedup(base, input);
     return base;
   }
 
-  base.meals = assembleFullDayMeals(input, stage, quantities);
+  base.meals = assembleFullDayMeals(input, stage, base.quantities);
   applyAllergenFocusAndDedup(base, input);
 
   for (const meal of base.meals) {

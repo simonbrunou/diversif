@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, mock } from 'bun:test';
+import { beforeEach, describe, expect, it, mock, setSystemTime, spyOn } from 'bun:test';
+import { pinHostZone } from '../../../../test/bun-test-utils';
 import { testDb, resetTestDb } from '../../../../test/db';
 import {
   expectForbidden,
@@ -70,14 +71,16 @@ async function setDiet(childId: number, exclusions: DietExclusion[]) {
     .where(eq(children.id, childId));
 }
 
-async function setup() {
-  const u = await seedUser();
-  // ~8 months old : lands in the '6-9' stage, which uses the full-day meal
-  // templates (matin/midi/goûter/soir) rather than the 4-6 single-food branch.
+function fullDayBirthDate() {
+  // About eight months old puts the child in the '6-9' stage with full-day meals.
   const birth = new Date();
   birth.setMonth(birth.getMonth() - 8);
-  const dateStr = `${birth.getFullYear()}-${String(birth.getMonth() + 1).padStart(2, '0')}-${String(birth.getDate()).padStart(2, '0')}`;
-  const c = await seedChild({ createdBy: u.id, birthDate: dateStr });
+  return `${birth.getFullYear()}-${String(birth.getMonth() + 1).padStart(2, '0')}-${String(birth.getDate()).padStart(2, '0')}`;
+}
+
+async function setup(birthDate = fullDayBirthDate()) {
+  const u = await seedUser();
+  const c = await seedChild({ createdBy: u.id, birthDate });
   const m = await seedMembership({ userId: u.id, childId: c.id, role: 'owner' });
   return { u, c, m };
 }
@@ -94,6 +97,56 @@ function loadFor({ u, c, m }: Awaited<ReturnType<typeof setup>>) {
 }
 
 describe('child/[id]/menu load', () => {
+  describe('the four-month boundary', () => {
+    pinHostZone('UTC');
+
+    it('skips menu reads until the child turns four months at Paris midnight', async () => {
+      setSystemTime(new Date('2026-06-01T21:59:59Z'));
+      const ctx = await setup('2026-02-02');
+      const carotte = await insertFood({ name: 'Carotte', category: 'legumes', age: 4 });
+      await logEntry({
+        childId: ctx.c.id,
+        foodId: carotte.id,
+        loggedBy: ctx.u.id,
+        reaction: 'ras'
+      });
+      const select = spyOn(testDb, 'select');
+
+      const before = loadData(await loadFor(ctx));
+      expect(before.ageMonths).toBe(3);
+      expect(before.menu.meals).toEqual([]);
+      expect(before.menu.allergenFocus).toBeNull();
+      expect(select).not.toHaveBeenCalled();
+
+      setSystemTime(new Date('2026-06-01T22:00:00Z'));
+      const after = loadData(await loadFor(ctx));
+      expect(after.ageMonths).toBe(4);
+      expect(after.menu.meals.flatMap((meal) => meal.items)).toMatchObject([
+        { food: { id: carotte.id }, isNew: false }
+      ]);
+      expect(select).toHaveBeenCalled();
+    });
+
+    it('refuses a sibling’s milk-only menu before loading the parent data', async () => {
+      setSystemTime(new Date('2026-06-01T21:59:59Z'));
+      const { u, m } = await setup();
+      const sibling = await seedChild({ createdBy: u.id, birthDate: '2026-02-02' });
+      const parent = mock(async () => ({ child: sibling }));
+
+      await expectForbidden(() =>
+        load(
+          makeRouteEvent({
+            user: safeUser(u),
+            memberships: [m],
+            params: { id: String(sibling.id) },
+            parent
+          })
+        )
+      );
+      expect(parent).not.toHaveBeenCalled();
+    });
+  });
+
   it('assembles a non-empty menu, defaults dietaryExclusions, and never serves a reacted food', async () => {
     const ctx = await setup();
 
@@ -362,9 +415,7 @@ describe('child/[id]/menu load', () => {
     const ctx = await setup(); // user A, owner of child A
 
     const ownerB = await seedUser({ email: 'owner-b@example.com' });
-    const birth = new Date();
-    birth.setMonth(birth.getMonth() - 8);
-    const dateStr = `${birth.getFullYear()}-${String(birth.getMonth() + 1).padStart(2, '0')}-${String(birth.getDate()).padStart(2, '0')}`;
+    const dateStr = fullDayBirthDate();
     const childB = await seedChild({ createdBy: ownerB.id, birthDate: dateStr });
     await seedMembership({ userId: ownerB.id, childId: childB.id, role: 'owner' });
 
