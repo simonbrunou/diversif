@@ -106,6 +106,14 @@ function aggregateBentoFoods(rows: BentoSourceRow[]): BentoFood[] {
   return Array.from(foodMap.values()).sort((a, b) => a.name.localeCompare(b.name));
 }
 
+function countTextures(rows: BentoSourceRow[]): number {
+  const textures = new Set<TextureKey>();
+  for (const { texture } of rows) {
+    if (texture !== null) textures.add(texture);
+  }
+  return textures.size;
+}
+
 async function loadTexturesTried(childId: number): Promise<number> {
   const rows = await db
     .select({ n: sql<number>`count(distinct ${foodEntries.texture})` })
@@ -122,11 +130,12 @@ async function loadTexturesTried(childId: number): Promise<number> {
 async function loadTiles(
   childId: number,
   now: number,
-  allergens: AllergenHistory = loadAllergenHistory(db, childId, now)
+  allergens: AllergenHistory = loadAllergenHistory(db, childId, now),
+  textureCount?: number
 ) {
   const [weeklyEntries, texturesTried] = await Promise.all([
     loadWeeklyEntries(childId, now),
-    loadTexturesTried(childId)
+    textureCount ?? loadTexturesTried(childId)
   ]);
   return { texturesTried, bentoAllergens: allergens.statuses, weeklyEntries };
 }
@@ -177,6 +186,9 @@ export const load = (async ({ params, url, locals }) => {
     .where(and(...conditions))
     .orderBy(desc(foodEntries.givenAt), desc(foodEntries.id));
 
+  // With only the child condition, rows include every texture before text search.
+  const textureCount = conditions.length === 1 ? countTextures(rows) : undefined;
+
   if (q) {
     const { normalize } = await import('#lib/utils/search.js');
     const nq = normalize(q);
@@ -192,6 +204,6 @@ export const load = (async ({ params, url, locals }) => {
     bentoFoods,
     foodCount,
     categoryCount,
-    ...(await loadTiles(childId, now, history?.allergens))
+    ...(await loadTiles(childId, now, history?.allergens, textureCount))
   };
 }) satisfies PageServerLoad;
