@@ -41,6 +41,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The PR audit needs the merge base with the target branch.
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.5.0
@@ -52,7 +55,8 @@ jobs:
       # first so those files exist and resolve, otherwise the cruise can't
       # match `#lib/server/...` targets.
       - run: bun run paraglide
-      - run: bun --bun node_modules/@sveltejs/kit/src/cli.js sync
+      - id: generate
+        run: bun --bun node_modules/@sveltejs/kit/src/cli.js sync
       # Forbids any client-reachable module from importing the Drizzle client,
       # bun:sqlite, or #lib/server at runtime (type-only imports are allowed).
       # dependency-cruiser is a pinned devDependency, so this runs the local
@@ -68,36 +72,10 @@ jobs:
           node_modules/.bin/fallow dead-code --format compact
           && node_modules/.bin/fallow architecture --format compact
           && echo "Fallow dead-code and architecture passed"
-
-  fallow-audit:
-    name: Fallow audit (changed-file health gate)
-    # PR-only: the audit attributes findings to the PR's diff against its base
-    # branch. On a direct push to main there is no base_ref to diff against.
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          # Full history so fallow can compute the merge-base with the base
-          # branch and attribute findings to the changeset (the `new-only` gate
-          # in .fallowrc.json fails only on issues this change introduces).
-          fetch-depth: 0
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        with:
-          bun-version: 1.5.0
-      - run: bun install --frozen-lockfile
-      # Generate paraglide messages + SvelteKit's tsconfig/$types so fallow can
-      # resolve #lib / $app / ./$types imports while analyzing changed files.
-      - run: bun run paraglide
-      - run: bun --bun node_modules/@sveltejs/kit/src/cli.js sync
-      # fallow is a pinned devDependency, installed above via frozen-lockfile,
-      # so this runs the cached local binary — no registry fetch at audit time
-      # (a yanked version or npm outage can't break the gate). Bump via Renovate.
-      # Use --format sarif to feed GitHub code scanning if desired.
-      # FALLOW_AUDIT_BASE pins the diff base to the PR target: without it,
-      # fallow resolves the base to the branch's own upstream (the PR head),
-      # yielding 0 changed files and a vacuous pass.
+      # Run the audit once the files exist, even if a static check fails.
+      # Use the PR target. The branch's own upstream can yield an empty diff.
       - name: Fallow audit
+        if: github.event_name == 'pull_request' && !cancelled() && steps.generate.outcome == 'success'
         run: node_modules/.bin/fallow audit --format compact
         env:
           FALLOW_AUDIT_BASE: origin/${{ github.base_ref }}
