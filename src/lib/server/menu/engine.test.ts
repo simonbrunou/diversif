@@ -1,6 +1,8 @@
 import { describe, test, expect } from 'bun:test';
-import { buildMenu, cautionFor, safeForRole, mkItem, type MenuInput } from './engine';
+import { buildMenu, cautionFor, milkOnlyMenu, safeForRole, mkItem, type MenuInput } from './engine';
 import { SOFT_CHEESE, OILY_FISH } from './tables';
+import { getStageForAgeMonths } from '#lib/content/guidance.js';
+import { getQuantitiesForStage } from '#lib/content/quantities.js';
 import { FOODS_SEED } from '#lib/server/db/seed.js';
 import { PRIORITY_INTRODUCTION_ALLERGENS } from '#lib/utils/allergens.js';
 import type { ReactionId } from '#lib/utils/reaction-values.js';
@@ -72,13 +74,33 @@ function introExceptLegumes(): Set<number> {
   return new Set(CATALOG.filter((f) => f.category !== 'legumes').map((f) => f.id));
 }
 
-test('a 3-month-old gets zero solids', () => {
+test('a 3-month-old gets fresh stage guidance without meals or an allergen focus', () => {
+  const stage = getStageForAgeMonths(4);
   const menu = buildMenu(baseInput({ ageMonths: 3 }));
-  expect(menu.meals.flatMap((mo) => mo.items)).toHaveLength(0);
+  expect(menu).toEqual({
+    stageId: '4-6',
+    quantities: getQuantitiesForStage('4-6'),
+    textures: stage.textures,
+    redFlags: stage.redFlags,
+    meals: [],
+    allergenFocus: null
+  });
+  const next = milkOnlyMenu(3);
+  expect(next).toEqual(menu);
+  expect(next?.meals).not.toBe(menu.meals);
+  expect(next?.redFlags).not.toBe(menu.redFlags);
+  expect(next?.quantities).not.toBe(menu.quantities);
+  expect(next?.quantities.portions).not.toBe(menu.quantities.portions);
+  expect(next?.quantities.notes).not.toBe(menu.quantities.notes);
+  expect(next?.quantities.sources).not.toBe(menu.quantities.sources);
 });
 
-test('a 4-5 month-old gets a single food', () => {
-  const menu = buildMenu(baseInput({ ageMonths: 5 }));
+test('NaN does not select the milk-only menu', () => {
+  expect(milkOnlyMenu(Number.NaN)).toBeNull();
+});
+
+test.each([4, 5])('a %i-month-old gets a single food', (ageMonths) => {
+  const menu = buildMenu(baseInput({ ageMonths }));
   expect(menu.meals.flatMap((mo) => mo.items)).toHaveLength(1);
 });
 
