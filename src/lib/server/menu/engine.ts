@@ -353,15 +353,9 @@ function baseMenu(stage: Stage): Menu {
   };
 }
 
-// getStageForAgeMonths returns '4-6' on both sides of the four-month boundary.
+// Check the age because the '4-6' stage also covers babies under four months.
 export function milkOnlyMenu(ageMonths: number): Menu | null {
-  if (ageMonths < 4) {
-    const menu = baseMenu(getStageForAgeMonths(ageMonths));
-    // getQuantitiesForStage returns a shared record with nested objects and arrays.
-    menu.quantities = structuredClone(menu.quantities);
-    return menu;
-  }
-  return null;
+  return ageMonths < 4 ? baseMenu(getStageForAgeMonths(ageMonths)) : null;
 }
 
 export function buildMenu(input: MenuInput): Menu {
