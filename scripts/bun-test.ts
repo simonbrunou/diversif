@@ -101,16 +101,39 @@ let totalSkip = 0;
 const failedFiles: string[] = [];
 const startWall = Date.now();
 
-for (let i = 0; i < files.length; i++) {
-  const f = files[i];
-  const proc = Bun.spawnSync({
-    cmd: ['bun', '--conditions=browser', 'test', '--timeout=5000', ...passthroughFlags, f],
+const children = new Set<Bun.Subprocess>();
+let interrupted = 0;
+
+function stop(code: number): void {
+  interrupted = code;
+  for (const child of children) child.kill('SIGKILL');
+}
+
+process.once('SIGINT', () => stop(130));
+process.once('SIGTERM', () => stop(143));
+
+async function runFile(file: string) {
+  const child = Bun.spawn({
+    cmd: ['bun', '--conditions=browser', 'test', '--timeout=5000', ...passthroughFlags, file],
     cwd: process.cwd(),
     stdout: 'pipe',
     stderr: 'pipe'
   });
-  // bun:test writes to stderr; both streams may contain output.
-  const out = `${proc.stdout?.toString() ?? ''}${proc.stderr?.toString() ?? ''}`;
+  children.add(child);
+  try {
+    // Drain both streams while bun runs. Either can fill its pipe.
+    const [stdout, stderr, exitCode] = await Promise.all([
+      Bun.readableStreamToText(child.stdout),
+      Bun.readableStreamToText(child.stderr),
+      child.exited
+    ]);
+    return { file, out: stdout + stderr, exitCode, signal: child.signalCode };
+  } finally {
+    children.delete(child);
+  }
+}
+
+function testCounts(out: string) {
   // Anchor the counters to bun's summary lines (" 10 pass", " 0 fail"), not
   // loose substrings. A bare /(\d+) fail/ also matches prose inside a printed
   // test name — e.g. a test named "returns ok:false with a 400 failure …"
@@ -127,37 +150,53 @@ for (let i = 0; i < files.length; i++) {
   const pass = passMatch ? Number(passMatch[1]) : 0;
   const fail = failMatch ? Number(failMatch[1]) : 0;
   const skip = skipMatch ? Number(skipMatch[1]) : 0;
-  // Secondary signal: non-zero exit with zero parsed counts almost always
-  // means the runner itself blew up (loader error, segfault, etc).
-  const exitCode = proc.exitCode ?? 0;
-  const runnerCrashed = exitCode !== 0 && pass === 0 && fail === 0 && skip === 0;
-  const runnerBroken = parsedNothing || runnerCrashed;
-  const skippedUnderCi = ci && skip > 0;
+  return { pass, fail, skip, parsedNothing };
+}
+
+type FileResult = Awaited<ReturnType<typeof runFile>>;
+
+function failureReason(result: FileResult, counts: ReturnType<typeof testCounts>): string | null {
+  const { signal, exitCode } = result;
+  const { parsedNothing, pass, fail, skip } = counts;
+  if (signal != null) return `runner: bun stopped by ${signal}`;
+  if (parsedNothing) return "runner: couldn't parse bun test output";
+  // A nonzero exit alone can be a warning even when every test passed.
+  if (exitCode !== 0 && pass + fail + skip === 0) {
+    return `runner: bun exited ${exitCode} with no parsed counts`;
+  }
+  // A file that also failed a test keeps its (fail) lines as the reason.
+  if (ci && skip > 0 && fail === 0)
+    return `${skip} skipped test(s) under CI, where every test must run`;
+  return null;
+}
+
+function reportFile(i: number, result: FileResult): void {
+  const { file, out } = result;
+  const parsed = testCounts(out);
+  const { pass, fail, skip } = parsed;
   totalPass += pass;
   totalFail += fail;
   totalSkip += skip;
-  // Trust the fail counter over proc.exitCode — bun test sometimes exits
-  // non-zero on warnings (e.g. svelte derived_inert) even when every test
-  // passed. But if we couldn't parse anything, fall back to failing loud.
-  const failed = fail > 0 || runnerBroken || skippedUnderCi;
+  const reason = failureReason(result, parsed);
+  const failed = fail > 0 || reason !== null;
   const status = failed ? 'FAIL' : 'pass';
   const counts = [pass && `${pass}p`, fail && `${fail}f`, skip && `${skip}s`]
     .filter(Boolean)
     .join(' ');
-  console.log(`[${i + 1}/${files.length}] ${status.padEnd(4)} ${counts.padEnd(15)} ${f}`);
+  console.log(`[${i + 1}/${files.length}] ${status.padEnd(4)} ${counts.padEnd(15)} ${file}`);
   if (failed) {
-    failedFiles.push(f);
-    let reason: string | null = null;
-    if (runnerBroken) {
-      reason = parsedNothing
-        ? "runner: couldn't parse bun test output"
-        : `runner: bun exited ${exitCode} with no parsed counts`;
-    } else if (skippedUnderCi && fail === 0) {
-      // A file that also failed a test keeps its (fail) lines as the reason.
-      reason = `${skip} skipped test(s) under CI, where every test must run`;
-    }
-    dumpFailedFile(f, out, reason);
+    failedFiles.push(file);
+    dumpFailedFile(file, out, reason);
   }
+}
+
+// Only pair files on a full CI run. A custom reporter can write to one shared file.
+// Finish each pair before writing a failure dump to a potentially slow reader.
+const width = ci && args.length === 0 ? 2 : 1;
+for (let i = 0; i < files.length; i += width) {
+  const results = await Promise.all(files.slice(i, i + width).map(runFile));
+  if (interrupted) process.exit(interrupted);
+  results.forEach((result, offset) => reportFile(i + offset, result));
 }
 
 const elapsedSec = ((Date.now() - startWall) / 1000).toFixed(1);
