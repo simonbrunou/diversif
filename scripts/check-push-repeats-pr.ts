@@ -154,7 +154,7 @@ export const ALLOWED: Allowed[] = [
     ].join('\n'),
     kind: 'push-extra',
     why:
-      'decides whether E2E and the three build jobs run: on a PR, false when the branch changes ' +
+      'decides whether E2E and both build jobs run: on a PR, false when the branch changes ' +
       'only paths on the skip list of scripts/e2e-needed.sh (Markdown, docs/ and agent ' +
       'tooling) against its merge base with main; on a ' +
       'push, always true. With equal trees, each file the PR did not change against its merge ' +
@@ -166,10 +166,10 @@ export const ALLOWED: Allowed[] = [
   },
   {
     file: 'scripts/e2e-needed.sh',
-    blob: '038c80c7d41c9c5f7250c8e876cfe214aa41c49f',
+    blob: '198feaf04b711147e2f1b0482575329b4129c59c',
     kind: 'push-extra',
     why:
-      'the paths step above lets a PR skip E2E and the three build jobs on its answer. A file ' +
+      'the paths step above lets a PR skip E2E and both build jobs on its answer. A file ' +
       "on its skip list reaches the build output only through Tailwind's source scan, which " +
       'can add or drop CSS rules for class names written in that file. A change to which ' +
       'paths it skips changes what a PR run leaves to main: check that no file E2E or the ' +
@@ -181,7 +181,7 @@ export const ALLOWED: Allowed[] = [
     path: '.jobs.changes.outputs.e2e',
     value: '${{ steps.paths.outputs.e2e }}',
     kind: 'push-extra',
-    why: "the paths step's answer, handed to the e2e job and the three build jobs"
+    why: "the paths step's answer, handed to the e2e job and both build jobs"
   },
   {
     file: CI,
@@ -190,7 +190,7 @@ export const ALLOWED: Allowed[] = [
     kind: 'push-extra',
     why: 'skips E2E on a PR that changes only paths on the skip list; see the paths step'
   },
-  ...(['bundle-budget', 'db-backup-verify', 'docker-build'] as const).map((job): Allowed => ({
+  ...(['bundle-budget', 'docker-build'] as const).map((job): Allowed => ({
     file: CI,
     path: `.jobs.${job}.if`,
     value: "needs.changes.outputs.e2e != 'false'",

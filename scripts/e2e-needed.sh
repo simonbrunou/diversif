@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Prints whether CI's E2E job and the three build jobs (bundle-budget,
-# db-backup-verify, docker-build) have to run for a pull request: `false`
+# Prints whether CI's E2E job and both build jobs (bundle-budget and
+# docker-build) have to run for a pull request: `false`
 # when every path the branch changes is on the skip list, `true` otherwise.
 # The skip list holds:
 #   - Markdown files and everything under docs/;
