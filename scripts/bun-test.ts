@@ -16,15 +16,10 @@
 import { readdirSync, statSync, writeSync } from 'node:fs';
 import path from 'node:path';
 
-// Writes `text` to stderr in full before it returns, however late the reader
-// drains the pipe (#683). process.stderr.write hands the pipe what it takes at
-// once and leaves the rest to the event loop, which the loop below never lets
-// run before process.exit: in main run 510 that cut a failed file's dump after
-// 160 KiB, before the line that named the fail. writeSync blocks instead, but
-// can write part of the text, and throws EAGAIN on a full pipe that is
-// non-blocking. In `bun run test` it is: `bun run paraglide` before this
-// runner leaves the shared stderr pipe O_NONBLOCK (/proc/self/fdinfo/2 reads
-// flags 04001 after it).
+// Write the full dump even if the reader starts late (#683). A call to
+// process.exit can drop pending writes from process.stderr.write. On a
+// nonblocking pipe writeSync can return a partial count or throw EAGAIN.
+// Retry until all bytes are written.
 function writeStderr(text: string): void {
   const bytes = Buffer.from(text);
   for (let offset = 0; offset < bytes.length;) {
@@ -106,7 +101,9 @@ let interrupted = 0;
 
 function stop(code: number): void {
   interrupted = code;
-  for (const child of children) child.kill('SIGKILL');
+  for (const child of children) {
+    if (child.exitCode == null && child.signalCode == null) child.kill('SIGKILL');
+  }
 }
 
 process.once('SIGINT', () => stop(130));
@@ -120,16 +117,25 @@ async function runFile(file: string) {
     stderr: 'pipe'
   });
   children.add(child);
+  // Drain both streams while bun runs. Either can fill its pipe.
+  const [stdout, stderr, exitCode] = await Promise.all([
+    Bun.readableStreamToText(child.stdout),
+    Bun.readableStreamToText(child.stderr),
+    child.exited
+  ]);
+  return { file, out: stdout + stderr, exitCode, signal: child.signalCode };
+}
+
+async function runBatch(batch: string[]) {
   try {
-    // Drain both streams while bun runs. Either can fill its pipe.
-    const [stdout, stderr, exitCode] = await Promise.all([
-      Bun.readableStreamToText(child.stdout),
-      Bun.readableStreamToText(child.stderr),
-      child.exited
-    ]);
-    return { file, out: stdout + stderr, exitCode, signal: child.signalCode };
+    return await Promise.all(batch.map(runFile));
+  } catch (error) {
+    // If the second launch fails, reap the first child before we exit.
+    stop(1);
+    await Promise.allSettled(Array.from(children, (child) => child.exited));
+    throw error;
   } finally {
-    children.delete(child);
+    children.clear();
   }
 }
 
@@ -160,7 +166,7 @@ function failureReason(result: FileResult, counts: ReturnType<typeof testCounts>
   const { parsedNothing, pass, fail, skip } = counts;
   if (signal != null) return `runner: bun stopped by ${signal}`;
   if (parsedNothing) return "runner: couldn't parse bun test output";
-  // A nonzero exit alone can be a warning even when every test passed.
+  // Keep the existing rule for a nonzero exit with passing counts.
   if (exitCode !== 0 && pass + fail + skip === 0) {
     return `runner: bun exited ${exitCode} with no parsed counts`;
   }
@@ -194,7 +200,7 @@ function reportFile(i: number, result: FileResult): void {
 // Finish each pair before writing a failure dump to a potentially slow reader.
 const width = ci && args.length === 0 ? 2 : 1;
 for (let i = 0; i < files.length; i += width) {
-  const results = await Promise.all(files.slice(i, i + width).map(runFile));
+  const results = await runBatch(files.slice(i, i + width));
   if (interrupted) process.exit(interrupted);
   results.forEach((result, offset) => reportFile(i + offset, result));
 }
