@@ -19,6 +19,7 @@ permissions:
 jobs:
   # List this short check first so the dedicated Playwright runner can
   # start while the shared slots run lint and unit tests.
+  #
   # Tells the e2e job and both build jobs (bundle-budget and
   # docker-build) whether a PR's change reaches the app. A
   # PR that changes only paths on the skip list of scripts/e2e-needed.sh
@@ -175,7 +176,7 @@ jobs:
         with:
           bun-version: 1.5.0
       - run: bun install --frozen-lockfile
-      - name: Install the Chromium headless shell and system libraries
+      - name: Install Playwright browsers
         run: bun run test:e2e:install --only-shell
       # The webServer (playwright.config.ts) boots against a throwaway SQLite
       # file at DATABASE_PATH and migrates/seeds on start — no DB service needed.
