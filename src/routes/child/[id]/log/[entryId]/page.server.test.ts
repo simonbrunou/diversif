@@ -131,6 +131,7 @@ describe('child/[id]/log/[entryId] load', () => {
     expect(fromDashboard.from).toBe('dashboard');
     expect(data.from).toBe('foods');
     expect(data.meal?.members.map((m) => m.id)).toEqual(ids);
+    expect(data.foods).toEqual([]);
   });
 
   // #443: without JavaScript, SvelteKit renders a refused save at the URL the

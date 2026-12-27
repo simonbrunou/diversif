@@ -36,7 +36,7 @@ export const load = (async (event) => {
   const { ctx, entryId } = entryContext(event);
 
   const repas = readRepas(ctx, entryId) ?? entryNotFound();
-  const list = await loadVisibleFoodsForChild(ctx.childId);
+  const list = repas.meal ? [] : await loadVisibleFoodsForChild(ctx.childId);
 
   const fromRaw = event.url.searchParams.get('from');
   const from: 'dashboard' | 'detail' | 'foods' =
